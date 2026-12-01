@@ -4,6 +4,8 @@
   const root = document.documentElement;
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const standardColor = themeColor?.content;
+  const logos = document.querySelectorAll('img[src="logo-left.png"]');
+  const offlinePage = Boolean(document.querySelector('.offline-card'));
   const endpoint = 'https://bduiyeddwlgxzpzbelqf.supabase.co/rest/v1/site_theme_settings?id=eq.true&select=halloween_enabled,winter_enabled';
   const apiKey = 'sb_publishable_-h1kA0MhtiH4_RuZBxKGbg_thh6RRG-';
   let active = false, busy = false, scheduled = false, lastRead = 0, revision = 0;
@@ -33,10 +35,31 @@
     scheduled = true;
     requestAnimationFrame(decorate);
   });
+  function fitWinterScene() {
+    if (!winterScene || offlinePage || !window.matchMedia('(max-width: 650px)').matches) {
+      winterScene?.style.removeProperty('--winter-scene-fit');
+      return;
+    }
+    const naturalHeight = winterScene.clientWidth * 286 / 1280;
+    const dock = document.querySelector('.pp-nav-shell:not(.pp-nav-obscured)');
+    const viewportHeight = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+    const visibleBottom = Math.min(viewportHeight, dock?.getBoundingClientRect().top ?? viewportHeight);
+    const available = Math.floor(visibleBottom - winterScene.getBoundingClientRect().top - window.scrollY - 3);
+    // Fit a near miss. On longer pages keep the full scene at the bottom of the content.
+    const fit = available < naturalHeight && available >= naturalHeight * .63 ? `${available}px` : '';
+    if (winterScene.style.getPropertyValue('--winter-scene-fit') !== fit) {
+      winterScene.style.setProperty('--winter-scene-fit', fit);
+    }
+  }
+  const sceneObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => requestAnimationFrame(fitWinterScene)) : null;
   function applyWinter(enabled) {
     root.classList.toggle('pp-winter', enabled);
     root.classList.toggle('pp-winter-star-page', enabled && starPage);
-    if (themeColor) themeColor.content = enabled ? '#0b2340' : standardColor;
+    if (themeColor) themeColor.content = enabled ? '#0096ff' : standardColor;
+    for (const logo of logos) {
+      const source = enabled ? 'assets/winter/winter-crest.webp' : 'logo-left.png';
+      if (logo.getAttribute('src') !== source) logo.src = source;
+    }
     if (enabled && !winterSky) {
       winterSky = document.createElement('div');
       winterSky.className = 'pp-winter-sky';
@@ -54,7 +77,14 @@
       const footer = document.querySelector('body > footer, .awards-footer');
       if (footer) footer.before(winterScene);
       else document.body.append(winterScene);
+      sceneObserver?.observe(document.body);
+      window.addEventListener('resize', fitWinterScene);
+      window.visualViewport?.addEventListener('resize', fitWinterScene);
+      requestAnimationFrame(fitWinterScene);
     } else if (!enabled && winterSky) {
+      sceneObserver?.disconnect();
+      window.removeEventListener('resize', fitWinterScene);
+      window.visualViewport?.removeEventListener('resize', fitWinterScene);
       winterSky.remove();
       winterScene.remove();
       winterSky = winterScene = null;

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'prem-predics-pwa-v143';
+const CACHE_VERSION = 'prem-predics-pwa-v144';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -23,6 +23,7 @@ const APP_SHELL = [
   './assets/js/seasonal-theme.js?v=20261027',
   './assets/css/seasonal-theme.css?v=20261027-orange',
   './assets/winter/winter-landscape.webp',
+  './assets/winter/winter-crest.webp',
   './assets/css/halloween-choice-panels.css?v=20261030-restore',
   './assets/js/admin-theme.js?v=20261201-winter',
   './assets/js/prediction-kickoff.js',
