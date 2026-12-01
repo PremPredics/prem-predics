@@ -9,26 +9,32 @@ No leagues, memberships, predictions, results, card effects or player stats are 
 
 ## User controls
 
-- A bell appears in page title bars. Open it while signed in, select either reminder,
+- A bell appears in page title bars. Open it while signed in, select the notifications you want,
   and press **Save settings** to grant the browser permission.
-- Both options start off. Preferences apply to this browser/device, independently.
-- Switching both off deletes this device's subscription and unsubscribes it.
+- Gameweek opening and match prediction reminders are selected for first-time setup.
+  Existing subscribed devices received both when the five-hour reminders launched.
+  Preferences apply to each device independently.
+- Switching every option off deletes this device's subscription and unsubscribes it.
 - Signing out or changing accounts unsubscribes a device previously bound by this UI.
 - Supported browser/PWA Web Push is required. On iOS/iPadOS 16.4+, use the installed
   Home Screen app. The Capacitor native Android wrapper does not implement this feature.
-- Permission is requested only from the Save gesture, never on page load. Settings
+- The push subscription starts directly from the Save gesture, which can trigger the permission prompt. Settings
   queries are deferred until the bell opens; existing pages do not wait for them.
 
 ## Event definitions
 
 - **Gameweek finished:** all non-postponed fixtures in the active-season gameweek
   have been marked `final`. This depends on entered results, not an estimated final whistle.
-- **Deadline reminder:** two hours before the first deadline (normally 90 minutes
-  before first kick-off), so normally 3.5 hours before kick-off, not two hours before kick-off.
-- One event per season/gameweek/type and one delivery per subscribed device; belonging
-  to multiple leagues does not multiply the same reminder.
+- **Gameweek opening reminder:** five hours before the applicable lock. Includes only
+  outstanding Star Man, Game Card and opening-fixture predictions. Items with the
+  same lock time are combined.
+- **Match prediction reminder:** five hours before each kick-off if a prediction is
+  outstanding in any eligible league and still open. Includes the opening fixture.
+  Forced predictions and deleted matches are treated as resolved.
+- Each device gets one push per event across all its leagues. The worker rechecks
+  completion, fixture timing, membership and device preferences before each attempt.
 - Only relevant league members who opted in before the event qualify. Already-completed
-  weeks are baselined as expired; opting in never sends a backlog of old notifications.
+  weeks are baselined as expired. Opting in applies to upcoming events.
 - Cron checks each minute. Deadline events have a 15-minute catch-up window; completed
   week events expire after 24 hours. Device/network/browser restrictions can delay delivery.
 - Delivery has a five-attempt limit and a five-minute claim lease. HTTP 404/410 disables

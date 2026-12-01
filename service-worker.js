@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'prem-predics-pwa-v141';
+const CACHE_VERSION = 'prem-predics-pwa-v142';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -18,7 +18,7 @@ const APP_SHELL = [
   './assets/js/league-return.js?v=20261027-release',
   './assets/js/league.js?v=20261101-centred-name',
   './assets/js/league-navigation.js?v=20261030-restore',
-  './assets/js/notifications.js?v=20261027-no-home-bell',
+  './assets/js/notifications.js?v=20261201-five-hour-reminders',
   './assets/css/notifications.css?v=20261027-clear',
   './assets/js/seasonal-theme.js?v=20261027',
   './assets/css/seasonal-theme.css?v=20261027-orange',
