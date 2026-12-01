@@ -208,25 +208,104 @@ html.pp-winter body :is(
   color: var(--winter-ink) !important;
   text-shadow:none !important;
 }
-html.pp-winter body .league-panel .join-code > summary { border-radius:inherit; }
-html.pp-winter body .league-panel .live-curse-alert a { --winter-button:#a3dcff; }
-html.pp-winter body .league-panel :is(.play-card strong,.play-card span,.hub-action-tile strong,.hub-action-state,.live-curse-alert-copy strong,.live-curse-alert-copy small) {
+html.pp-winter body .league-panel details.join-code > summary { border-radius:999px; }
+html.pp-winter body .league-panel {
+  --winter-tile: linear-gradient(160deg,#dbfbff80,transparent 70%),var(--winter-sky);
+  --winter-penguin: url("../winter/winter-landscape.webp") -45px -16px / 145px auto no-repeat;
+  --winter-igloo: url("../winter/winter-landscape.webp") -63px -10px / 106px auto no-repeat;
+}
+html.pp-winter body .league-panel :is(.play-card,.hub-action-tile,.hub-deadlines > summary,.medal-progress-panel > summary) {
+  background:var(--winter-drift),var(--winter-tile) !important;
+  border-color:#edfdff !important;
+  box-shadow:inset 0 1px #fff9,0 3px 8px #06397342;
+}
+html.pp-winter body .league-panel :is(.play-card strong,.play-card span,.hub-action-tile strong,.hub-action-state) {
   color:var(--winter-ink) !important;
   text-shadow:none !important;
+}
+html.pp-winter body .league-panel .hub-action-state.complete { color:#075338 !important; }
+html.pp-winter body .league-panel .hub-action-state.required { color:#743609 !important; }
+html.pp-winter body .league-panel :is(.hub-deadline-label > svg,.hub-deadline-toggle svg) { stroke:#16476d; }
+html.pp-winter body .league-panel .hub-deadline-toggle { background:#effcff7d; border-color:#3070a770; }
+html.pp-winter body .league-panel .play-card::after {
+  background:#e8fbffbf;
+  border-color:#2b61994d;
+  color:#103e66;
 }
 html.pp-winter body .league-panel .deadline-strip .deadline-action {
   background:var(--winter-drift),var(--winter-blue);
   color:var(--winter-ink);
 }
+
+/* Alternate small ornaments in the corners; decorative glyphs have empty alt text. */
+html.pp-winter body .league-panel :is(.hub-deadlines,.medal-progress-panel) > summary { position:relative; }
+html.pp-winter body .league-panel .play-card::before,
+html.pp-winter body .league-panel .hub-action-tile strong::before,
+html.pp-winter body .league-panel .hub-deadline-label::after {
+  content:"❄" / "";
+  box-sizing:border-box;
+  position:absolute;
+  inset:5px 7px auto auto;
+  width:18px;
+  height:15px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:0;
+  background:none;
+  color:#1972ab;
+  font:13px/1 system-ui,sans-serif;
+  text-shadow:0 1px #fff;
+  box-shadow:none;
+  pointer-events:none;
+}
+html.pp-winter body .league-panel .hub-action-tile strong::before,
+html.pp-winter body .league-panel .hub-deadline-label::after { inset-block-start:4px; }
+html.pp-winter body .league-panel .hub-deadline-label::after { inset-inline-end:40px; }
+html.pp-winter body .league-panel .hub-action-tile[data-action-state="required"] strong::before { inset-inline-end:auto; inset-inline-start:5px; }
+html.pp-winter body .league-panel .play-card:nth-child(3n + 1)::before,
+html.pp-winter body .league-panel .hub-action-tile[data-tone=star] strong::before,
+html.pp-winter body .league-panel .hub-deadlines .hub-deadline-label::after {
+  content:"";
+  width:10px;
+  height:13px;
+  background:var(--winter-penguin);
+}
+html.pp-winter body .league-panel .play-card:nth-child(3n + 3)::before,
+html.pp-winter body .league-panel .hub-action-tile[data-tone=game] strong::before,
+html.pp-winter body .league-panel .medal-progress-panel .hub-deadline-label::after {
+  content:"";
+  background:var(--winter-igloo);
+}
+
+/* Keep personal curse warnings visually distinct from ordinary icy navigation. */
+html.pp-winter body .league-panel .live-curse-alert { margin:7px 0 13px; }
+html.pp-winter body .league-panel .live-curse-alert a {
+  background:linear-gradient(115deg,#a62c48,#741f38) !important;
+  border-color:#ffc4cd !important;
+  box-shadow:0 0 0 1px #eb8494,0 5px 14px #4b152f5c !important;
+  color:#fff !important;
+}
+html.pp-winter body .league-panel .live-curse-alert-copy strong { color:#ffe1e7 !important; }
+html.pp-winter body .league-panel .live-curse-alert-copy small { color:#fff !important; }
+html.pp-winter body .league-panel .live-curse-alert-action {
+  padding:5px 7px;
+  border-radius:6px;
+  background:#ffe6ea;
+  color:#721731;
+}
+html.pp-winter body .league-panel:has(.live-curse-alert.show) .live-curses-card {
+  background:var(--winter-drift),linear-gradient(145deg,#fff1f5,#ffcdd9) !important;
+  border-color:#ffc4cd !important;
+}
+html.pp-winter body .league-panel:has(.live-curse-alert.show) .live-curses-card :is(strong,span),
+html.pp-winter body .league-panel:has(.live-curse-alert.show) .live-curses-card::after {
+  color:#721731 !important;
+}
 html.pp-winter body .league-panel :is(.hub-deadlines,.medal-progress-panel,.join-code-content,.gameweek-card,.league-members-count) {
   background: var(--winter-panel) !important;
   border-color: #b5dfef !important;
 }
-html.pp-winter body .league-panel .hub-action-state.required {
-  color: #16283c !important;
-  text-shadow: none;
-}
-
 .pp-winter [data-premium-nav] { --pp-nav-gold:#d9f5ff; --pp-nav-ink:#f3fbff; }
 .pp-winter .pp-nav-shell::before {
   background: linear-gradient(180deg,#b9f6ff00,#baf5ff 43%,#67d2ff) !important;
@@ -326,6 +405,30 @@ html.pp-winter :is(.pp-nav-primary,.pp-nav-secondary) a:not([aria-current]) { co
 .pp-winter-sky span:nth-child(6) { --flake-x:86%; --flake-y:71%; --flake-size:14px; --flake-delay:-8s; }
 .pp-winter-sky span:nth-child(7) { --flake-x:8%; --flake-y:88%; --flake-size:16px; --flake-delay:-1s; }
 .pp-winter-sky span:nth-child(8) { --flake-x:94%; --flake-y:88%; --flake-size:12px; --flake-delay:-6s; }
+/* Two staggered flakes, with quiet gaps between falls. */
+html.pp-winter body:has(.league-menu-header) .pp-winter-sky::before,
+html.pp-winter body:has(.league-menu-header) .pp-winter-sky::after {
+  content:"❄" / "";
+  position:absolute;
+  inset-block-start:-30px;
+  inset-inline-start:23%;
+  color:#f5fdff;
+  font:18px/1 system-ui,sans-serif;
+  text-shadow:0 1px 4px #1372b6aa;
+  opacity:0;
+  animation:pp-winter-hub-snow 21s linear 2s infinite;
+}
+html.pp-winter body:has(.league-menu-header) .pp-winter-sky::after {
+  inset-inline-start:79%;
+  font-size:13px;
+  animation-delay:13s;
+}
+@keyframes pp-winter-hub-snow {
+  0% { opacity:0; transform:translate(0,0) rotate(-12deg); }
+  4% { opacity:.82; }
+  27% { opacity:.75; }
+  36%,100% { opacity:0; transform:translate(34px,calc(100dvh + 38px)) rotate(110deg); }
+}
 @keyframes pp-winter-drift {
   from { transform: translate(0,-8px) rotate(-10deg); }
   to { transform: translate(6px,15px) rotate(12deg); }
@@ -357,6 +460,8 @@ html.pp-winter :is(.pp-nav-primary,.pp-nav-secondary) a:not([aria-current]) { co
   .pp-winter-sky span:is(:nth-child(3),:nth-child(6)) { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html.pp-winter body:has(.league-menu-header) .pp-winter-sky::before,
+  html.pp-winter body:has(.league-menu-header) .pp-winter-sky::after,
   .pp-winter-sky span,
   .pp-winter-star-page :is(body > header h1,.awards-header h1)::after,
   .pp-winter .hub-action-tile[data-tone=star] strong::after,

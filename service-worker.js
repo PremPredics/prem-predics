@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'prem-predics-pwa-v144';
+const CACHE_VERSION = 'prem-predics-pwa-v145';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -125,6 +125,9 @@ const APP_SHELL = [
   './assets/js/ui-polish.js',
   './assets/js/wider-polish.js',
   './assets/pwa/apple-touch-icon.png',
+  './assets/pwa/blue-icon-192.png',
+  './assets/pwa/blue-icon-512.png',
+  './assets/pwa/blue-maskable-512.png',
   './assets/pwa/favicon-16.png',
   './assets/pwa/favicon-32.png',
   './assets/pwa/icon-192.png',

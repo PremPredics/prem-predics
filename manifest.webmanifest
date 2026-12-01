@@ -20,25 +20,19 @@
   ],
   "icons": [
     {
-      "src": "assets/pwa/icon-192.png",
+      "src": "assets/pwa/blue-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/pwa/icon-512.png",
+      "src": "assets/pwa/blue-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/pwa/maskable-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "assets/pwa/maskable-512.png",
+      "src": "assets/pwa/blue-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -50,14 +44,14 @@
       "short_name": "Leagues",
       "description": "Open your private leagues.",
       "url": "./leagues.html",
-      "icons": [{ "src": "assets/pwa/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "assets/pwa/blue-icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "How To Play",
       "short_name": "Rules",
       "description": "Read the Prem Predics rules.",
       "url": "./how-to-play.html",
-      "icons": [{ "src": "assets/pwa/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "assets/pwa/blue-icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
