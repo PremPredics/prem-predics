@@ -36,10 +36,10 @@ const {chromium} = require('C:/Users/Vas/.cache/codex-runtimes/codex-primary-run
     assert.ok(await page.locator('.hub-deadlines').evaluate(e=>e.open));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(width===390) await page.screenshot({path:'outputs/halloween-hub-mobile.png',fullPage:true});
-    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pp-theme-changed',{detail:{enabled:false}})));
+    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pp-theme-changed',{detail:{halloween_enabled:false,winter_enabled:false}})));
     assert.equal(await page.locator('.pp-pumpkin').count(),0);
     assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('pp-halloween')),false);
-    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pp-theme-changed',{detail:{enabled:true}})));
+    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pp-theme-changed',{detail:{halloween_enabled:true,winter_enabled:false}})));
     assert.ok(await page.locator('.pp-pumpkin').count()>0);
   }
   const source=fs.readFileSync('assets/js/notifications.js','utf8');

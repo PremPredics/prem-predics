@@ -53,3 +53,231 @@ html.pp-halloween .awards-footer > span:first-child {
 .site-theme-panel p { margin:8px 0 0; color:#e4d2ee; font-size:13px; line-height:1.4; }
 .site-theme-panel [role=status]:empty { display:none; }
 @media(max-width:480px) { .pp-pumpkin { width:22px; height:22px; top:-8px; right:4px; } }
+
+/* Global Winter theme. The illustration and snow sit outside gameplay controls. */
+html.pp-winter {
+  --winter-sky: #74c4d7;
+  --winter-ink: #102b48;
+  --winter-navy: #0b2340;
+  --winter-blue: #1b4b70;
+  --winter-panel: radial-gradient(ellipse at top left,#24587a 0%,transparent 62%),linear-gradient(150deg,#153952,#0b223d 78%);
+  --winter-button: linear-gradient(150deg,#235c80,#10304e 78%);
+  --winter-drift:
+    radial-gradient(ellipse 18% 7px at 19% 100%,#f9fdff 90%,#f9fdff00 100%),
+    radial-gradient(ellipse 25% 6px at 57% 100%,#eaf9ff 90%,#eaf9ff00 100%),
+    radial-gradient(ellipse 23% 8px at 91% 100%,#f7fcff 90%,#f7fcff00 100%),
+    linear-gradient(0deg,#b9e2f1 2px,transparent 2px);
+  background: var(--winter-sky);
+}
+
+html.pp-winter body {
+  min-height: 100vh;
+  color: var(--winter-ink);
+  background: radial-gradient(ellipse 80% 34rem at 52% 0%,#e1f8ff 0%,#a8deec 49%,transparent 100%),var(--winter-sky) !important;
+}
+
+.pp-winter body > header,
+.pp-winter .awards-header,
+.pp-winter body:has(> .mobile-fixed-actions) > h1 {
+  background: radial-gradient(ellipse at 50% 0%,#266388,transparent 78%),var(--winter-navy) !important;
+  border-bottom: 1px solid #d0f2ff !important;
+  color: #f4fbff !important;
+  box-shadow: 0 5px 22px #0b31544d,inset 0 -3px 0 #e6f8ff24;
+}
+.pp-winter .home-logo-aura {
+  background: radial-gradient(ellipse,#ffffffba 0%,#bcecfaaa 30%,transparent 72%) !important;
+}
+.pp-winter body > footer,
+.pp-winter .awards-footer {
+  color: #143953 !important;
+  background: linear-gradient(165deg,#ecfaff,#a4d8ea) !important;
+  border-top-color: #fff !important;
+}
+.pp-winter :is(.prem-legal-footer-brand,.prem-legal-footer-disclaimer,.prem-legal-footer-links a) {
+  color: #12334e !important;
+  text-shadow: none !important;
+}
+.pp-winter .prem-legal-footer-links a { background:#ffffff8c !important; border-color:#36658758 !important; }
+.pp-winter .prem-legal-footer-links a:is(:hover,:focus-visible) { background:var(--winter-blue) !important; color:white !important; }
+
+/* Recolour structural panels, leaving scoring, card art and status colours legible. */
+html.pp-winter body :is(
+  main > .panel, main > .grid > .panel, .league-panel, .legal-shell, .auth-shell, .offline-card,
+  .leaderboard-panel, .correct-panel, .star-man-layout > .panel, .history-panel, .stats-grid > *,
+  .home-action-panel, .account-panel, .league-card, .faq-card, .faq-grid + nav, .rules-card, .strategy-panel,
+  .curse-hero, .curse-target, .awards-hero, .awards-status, .award-card, .champions-section, .admin-section,
+  .site-theme-panel, .pp-notification-dialog, .hub-choice-dialog, .league-navigation
+) {
+  background: var(--winter-panel) !important;
+  border-color: #9ecfe5 !important;
+  color: #f4fbff;
+}
+html.pp-winter body > main.legal-shell :is(h2,p,li) { color:#e5f6ff; }
+html.pp-winter body > main.legal-shell a { color:#a2e7ff; }
+html.pp-winter body > main.legal-shell a:is(:hover,:focus-visible) { color:#fff; }
+html.pp-winter body :is(
+  .menu > :is(a,button), .toolbar > :is(a,button), .legal-nav a, .top-nav-actions a,
+  .auth-shell button[type=submit], .offline-actions a, .choice-card
+) {
+  background: var(--winter-button) !important;
+  border-color: #d5f1ff !important;
+  color: #f4fbff !important;
+}
+.pp-winter :is(.avatar,.mini-avatar,.account-avatar,.award-avatar,.member-avatar,.user-avatar,.league-navigation-avatar,.player-pill-avatar,.profile-photo-preview):not(.history-actual-spacer) {
+  outline: 1px solid #e6faff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #9be4ff48,0 0 12px #9be4ff6e;
+}
+.site-theme-panel label + label { margin-top:10px; padding-top:10px; border-top:1px solid #ffffff38; }
+.site-theme-panel [data-winter-toggle] { accent-color:#267ba5; }
+
+/* Paint the snow into the base layer so it cannot cover labels, clicks, or status effects. */
+html.pp-winter body :is(
+  .league-panel :is(.play-card,.hub-action-tile,button,summary,.medal-progress-heading a,.live-curse-alert a),
+  .league-menu-header button, .league-navigation :is(a,button),
+  .hub-choice-dialog :is(.hub-choice-option,.hub-choice-back)
+) {
+  background: var(--winter-drift),var(--winter-button) !important;
+  border-color: #cfefff !important;
+  color: #f5fcff !important;
+}
+html.pp-winter body .league-panel .join-code > summary { border-radius:inherit; }
+html.pp-winter body .league-panel .live-curse-alert a {
+  --winter-button: linear-gradient(145deg,#63334e,#271d36);
+}
+html.pp-winter body .league-panel .hub-action-tile[data-tone=star] {
+  --winter-button: linear-gradient(145deg,#38617c,#193858 76%);
+}
+html.pp-winter body .league-panel .hub-action-tile[data-tone=game] {
+  --winter-button: linear-gradient(145deg,#246969,#123e4a 80%);
+}
+html.pp-winter body .league-panel :is(.hub-deadlines,.medal-progress-panel,.join-code-content,.gameweek-card,.league-members-count) {
+  background: var(--winter-panel) !important;
+  border-color: #b5dfef !important;
+}
+html.pp-winter body .league-panel .hub-action-state.required {
+  color: #fff3c6 !important;
+  text-shadow: 0 0 7px #e99544;
+}
+
+.pp-winter [data-premium-nav] { --pp-nav-gold:#d9f5ff; --pp-nav-ink:#f3fbff; }
+.pp-winter .pp-nav-shell::before {
+  background: linear-gradient(180deg,#c9edfa00,#a8deef 43%,#76abc5) !important;
+  box-shadow: none;
+}
+.pp-winter .pp-nav-dock,
+.pp-winter .pp-nav-flyout,
+.pp-winter .pp-nav-primary,
+.pp-winter .pp-nav-secondary {
+  background: var(--winter-panel) !important;
+  border-color: #d5f3ff !important;
+  box-shadow: inset 0 1px 0 #ffffff55,0 4px 16px #09284564 !important;
+}
+.pp-winter .pp-nav-dock::before {
+  height: 4px; top:-2px; left:12%; right:12%;
+  border-radius: 60% 44% 50% 37%;
+  background: linear-gradient(100deg,#e7f9ff,#fff 45%,#b7e4f5) !important;
+}
+html.pp-winter .pp-nav-shell :is(.pp-nav-dock > :is(a,button),.pp-nav-flyout a) {
+  background: var(--winter-drift),var(--winter-button) !important;
+  border-color: #b8e2f5 !important;
+  color: #f5fcff !important;
+  box-shadow: inset 0 1px 0 #e3f9ff40 !important;
+}
+html.pp-winter .pp-nav-shell :is(.pp-nav-dock > :is(.is-active,[aria-expanded=true]),.pp-nav-flyout a[data-nav-audience=everyone]) {
+  background: var(--winter-drift),linear-gradient(145deg,#f2fcff,#94d7ea) !important;
+  color: #143550 !important;
+}
+html.pp-winter .pp-nav-shell:has([aria-expanded=true]) .pp-nav-dock > .pp-nav-home {
+  background: var(--winter-drift),var(--winter-button) !important;
+  color: #f5fcff !important;
+}
+html.pp-winter .pp-nav-flyout a svg { stroke:currentColor !important; }
+html.pp-winter .pp-nav-flyout a[data-nav-tone=star] svg { color:#ffdf84; filter:drop-shadow(0 0 4px #ffe0a2a0); }
+html.pp-winter .pp-nav-flyout a[data-nav-audience=everyone][data-nav-tone=star] svg { color:#715015; }
+html.pp-winter :is(.pp-nav-primary,.pp-nav-secondary)::before {
+  background: linear-gradient(145deg,#f2fcff,#8ed3e9) !important;
+  box-shadow: 0 1px 8px #9de6ff67 !important;
+}
+html.pp-winter :is(.pp-nav-primary,.pp-nav-secondary) a[aria-current] {
+  background: transparent !important;
+  color: #10324e !important;
+  text-shadow: none !important;
+}
+
+/* Gold at the centre of the ice. A fixed twinkle remains in reduced-motion mode. */
+.pp-winter-star-page :is(body > header h1,.awards-header h1)::after,
+.pp-winter .hub-action-tile[data-tone=star] strong::after,
+.pp-winter [data-pick-star-man] strong::after {
+  content: "";
+  display: inline-block;
+  width: .85em;
+  height: .85em;
+  margin-inline-start: .4em;
+  vertical-align: -.03em;
+  background: linear-gradient(140deg,#fff 25%,#fff3bd 45%,#ffd373 72%,#fff);
+  clip-path: polygon(50% 0,61% 34%,98% 35%,69% 58%,79% 96%,50% 74%,21% 96%,31% 58%,2% 35%,39% 34%);
+  animation: pp-winter-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes pp-winter-twinkle {
+  0%,100% { opacity:.8; transform:scale(.8) rotate(-8deg); }
+  50% { opacity:1; transform:scale(1.13) rotate(9deg); }
+}
+
+.pp-winter-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+.pp-winter-sky span {
+  position: absolute;
+  inset-block-start: var(--flake-y);
+  inset-inline-start: var(--flake-x);
+  color: #f5fcff;
+  font-size: var(--flake-size);
+  line-height: 1;
+  text-shadow: 0 1px 5px #17496679;
+  opacity: .66;
+  animation: pp-winter-drift 9s ease-in-out infinite alternate;
+  animation-delay: var(--flake-delay);
+}
+.pp-winter-sky span:nth-child(1) { --flake-x:4%; --flake-y:14%; --flake-size:20px; --flake-delay:-2s; }
+.pp-winter-sky span:nth-child(2) { --flake-x:92%; --flake-y:21%; --flake-size:19px; --flake-delay:-5s; }
+.pp-winter-sky span:nth-child(3) { --flake-x:8%; --flake-y:53%; --flake-size:14px; --flake-delay:-7s; }
+.pp-winter-sky span:nth-child(4) { --flake-x:3%; --flake-y:72%; --flake-size:16px; --flake-delay:-3s; }
+.pp-winter-sky span:nth-child(5) { --flake-x:95%; --flake-y:40%; --flake-size:18px; --flake-delay:-4s; }
+.pp-winter-sky span:nth-child(6) { --flake-x:86%; --flake-y:71%; --flake-size:14px; --flake-delay:-8s; }
+.pp-winter-sky span:nth-child(7) { --flake-x:8%; --flake-y:88%; --flake-size:16px; --flake-delay:-1s; }
+.pp-winter-sky span:nth-child(8) { --flake-x:94%; --flake-y:88%; --flake-size:12px; --flake-delay:-6s; }
+@keyframes pp-winter-drift {
+  from { transform: translate(0,-8px) rotate(-10deg); }
+  to { transform: translate(6px,15px) rotate(12deg); }
+}
+
+.pp-winter-scene {
+  width: min(960px, 100%);
+  height: clamp(94px, 23vw, 205px);
+  margin: 0 auto;
+  pointer-events: none;
+  background: url("../winter/winter-landscape.webp") center bottom / contain no-repeat;
+}
+.pp-winter body:has(.offline-card) .pp-winter-scene {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  opacity: .55;
+  z-index: -1;
+}
+@media (max-width: 520px) {
+  .pp-winter-sky span { opacity: .45; font-size: min(12px,var(--flake-size)); }
+  .pp-winter-sky span:is(:nth-child(3),:nth-child(6)) { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-winter-sky span,
+  .pp-winter-star-page :is(body > header h1,.awards-header h1)::after,
+  .pp-winter .hub-action-tile[data-tone=star] strong::after,
+  .pp-winter [data-pick-star-man] strong::after { animation:none; }
+}
