@@ -28,12 +28,13 @@ No leagues, memberships, predictions, results, card effects or player stats are 
 - **Gameweek opening reminder:** five hours before the applicable lock. Includes only
   outstanding Star Man, Game Card and opening-fixture predictions. Items with the
   same lock time are combined.
+- **Curse card reminder:** five hours before the regular curse deadline (29 hours before the first non-postponed kick-off). Every device with any notification enabled at the reminder time qualifies, regardless of league membership, card inventory or cards already played.
 - **Match prediction reminder:** five hours before each kick-off if a prediction is
   outstanding in any eligible league and still open. Includes the opening fixture.
   Forced predictions and deleted matches are treated as resolved.
 - Each device gets one push per event across all its leagues. The worker rechecks
   completion, fixture timing, membership and device preferences before each attempt.
-- Only relevant league members who opted in before the event qualify. Already-completed
+- For opening, fixture and ended events, only relevant league members who opted in before the event qualify. Already-completed
   weeks are baselined as expired. Opting in applies to upcoming events.
 - Cron checks each minute. Deadline events have a 15-minute catch-up window; completed
   week events expire after 24 hours. Device/network/browser restrictions can delay delivery.
