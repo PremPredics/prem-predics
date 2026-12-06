@@ -152,6 +152,22 @@ html.pp-winter body .player-pill.active { background:var(--winter-drift),var(--w
   outline-offset: 2px;
   box-shadow: 0 0 0 4px #9be4ff48,0 0 12px #9be4ff6e;
 }
+/* Keep initials readable independently of the surrounding player's colours. */
+html.pp-winter body :is(
+  .avatar,.mini-avatar,.account-avatar,.award-avatar,.admin-avatar,.history-avatar,
+  .player-pill-avatar,.played-by-avatar,.star-curse-played-by-avatar,.profile-edit-avatar,
+  .league-navigation-avatar,.profile-photo-preview,.member-avatar,.user-avatar,
+  .stat-avatar,.card-preview-played-by-avatar,.opponent-target-avatar
+):not(.history-actual-spacer):not(:has(img)) {
+  background:#123c67 !important;
+  color:#fff !important;
+  text-shadow:none !important;
+  -webkit-text-stroke:0 !important;
+}
+html.pp-winter body .player-pill-name {
+  color:var(--winter-ink) !important;
+  text-shadow:none !important;
+}
 .site-theme-panel label + label { margin-top:10px; padding-top:10px; border-top:1px solid #ffffff38; }
 .site-theme-panel [data-winter-toggle] { accent-color:#267ba5; }
 
@@ -197,49 +213,15 @@ html.pp-winter .slick-home .menu button::after { content:none; }
 html.pp-winter .slick-home .menu svg { fill:var(--winter-ink); filter:none; }
 html.pp-winter .slick-home .account-actions .account-action-title { color:var(--winter-ink); -webkit-text-stroke:0; }
 
-/* Paint the snow into the base layer so it cannot cover labels, clicks, or status effects. */
-html.pp-winter body :is(
-  .league-panel :is(.play-card,.hub-action-tile,button,summary,.medal-progress-heading a,.live-curse-alert a),
-  .league-menu-header button, .league-navigation :is(a,button),
-  .hub-choice-dialog :is(.hub-choice-option,.hub-choice-back)
-) {
-  background: var(--winter-drift),var(--winter-button) !important;
-  border-color: #cfefff !important;
-  color: var(--winter-ink) !important;
-  text-shadow:none !important;
-}
-html.pp-winter body .league-panel details.join-code > summary { border-radius:999px; }
 html.pp-winter body .league-panel {
-  --winter-tile: linear-gradient(160deg,#dbfbff80,transparent 70%),var(--winter-sky);
   --winter-penguin: url("../winter/winter-landscape.webp") -45px -16px / 145px auto no-repeat;
   --winter-igloo: url("../winter/winter-landscape.webp") -63px -10px / 106px auto no-repeat;
-}
-html.pp-winter body .league-panel :is(.play-card,.hub-action-tile,.hub-deadlines > summary,.medal-progress-panel > summary) {
-  background:var(--winter-drift),var(--winter-tile) !important;
-  border-color:#edfdff !important;
-  box-shadow:inset 0 1px #fff9,0 3px 8px #06397342;
-}
-html.pp-winter body .league-panel :is(.play-card strong,.play-card span,.hub-action-tile strong,.hub-action-state) {
-  color:var(--winter-ink) !important;
-  text-shadow:none !important;
-}
-html.pp-winter body .league-panel .hub-action-state.complete { color:#075338 !important; }
-html.pp-winter body .league-panel .hub-action-state.required { color:#743609 !important; }
-html.pp-winter body .league-panel :is(.hub-deadline-label > svg,.hub-deadline-toggle svg) { stroke:#16476d; }
-html.pp-winter body .league-panel .hub-deadline-toggle { background:#effcff7d; border-color:#3070a770; }
-html.pp-winter body .league-panel .play-card::after {
-  background:#e8fbffbf;
-  border-color:#2b61994d;
-  color:#103e66;
-}
-html.pp-winter body .league-panel .deadline-strip .deadline-action {
-  background:var(--winter-drift),var(--winter-blue);
-  color:var(--winter-ink);
 }
 
 /* Alternate small ornaments in the corners; decorative glyphs have empty alt text. */
 html.pp-winter body .league-panel :is(.hub-deadlines,.medal-progress-panel) > summary { position:relative; }
-html.pp-winter body .league-panel .play-card::before,
+html.pp-winter body .league-panel .play-card strong { position:static; }
+html.pp-winter body .league-panel .play-card strong::before,
 html.pp-winter body .league-panel .hub-action-tile strong::before,
 html.pp-winter body .league-panel .hub-deadline-label::after {
   content:"❄" / "";
@@ -253,9 +235,9 @@ html.pp-winter body .league-panel .hub-deadline-label::after {
   border:0;
   border-radius:0;
   background:none;
-  color:#1972ab;
+  color:#e5f9ff;
   font:13px/1 system-ui,sans-serif;
-  text-shadow:0 1px #fff;
+  text-shadow:0 1px 2px #123c67;
   box-shadow:none;
   pointer-events:none;
 }
@@ -263,7 +245,7 @@ html.pp-winter body .league-panel .hub-action-tile strong::before,
 html.pp-winter body .league-panel .hub-deadline-label::after { inset-block-start:4px; }
 html.pp-winter body .league-panel .hub-deadline-label::after { inset-inline-end:40px; }
 html.pp-winter body .league-panel .hub-action-tile[data-action-state="required"] strong::before { inset-inline-end:auto; inset-inline-start:5px; }
-html.pp-winter body .league-panel .play-card:nth-child(3n + 1)::before,
+html.pp-winter body .league-panel .play-card:nth-child(3n + 1) strong::before,
 html.pp-winter body .league-panel .hub-action-tile[data-tone=star] strong::before,
 html.pp-winter body .league-panel .hub-deadlines .hub-deadline-label::after {
   content:"";
@@ -271,7 +253,7 @@ html.pp-winter body .league-panel .hub-deadlines .hub-deadline-label::after {
   height:13px;
   background:var(--winter-penguin);
 }
-html.pp-winter body .league-panel .play-card:nth-child(3n + 3)::before,
+html.pp-winter body .league-panel .play-card:nth-child(3n + 3) strong::before,
 html.pp-winter body .league-panel .hub-action-tile[data-tone=game] strong::before,
 html.pp-winter body .league-panel .medal-progress-panel .hub-deadline-label::after {
   content:"";
@@ -294,69 +276,15 @@ html.pp-winter body .league-panel .live-curse-alert-action {
   background:#ffe6ea;
   color:#721731;
 }
-html.pp-winter body .league-panel:has(.live-curse-alert.show) .live-curses-card {
-  background:var(--winter-drift),linear-gradient(145deg,#fff1f5,#ffcdd9) !important;
-  border-color:#ffc4cd !important;
-}
-html.pp-winter body .league-panel:has(.live-curse-alert.show) .live-curses-card :is(strong,span),
-html.pp-winter body .league-panel:has(.live-curse-alert.show) .live-curses-card::after {
-  color:#721731 !important;
-}
-html.pp-winter body .league-panel :is(.hub-deadlines,.medal-progress-panel,.join-code-content,.gameweek-card,.league-members-count) {
-  background: var(--winter-panel) !important;
-  border-color: #b5dfef !important;
-}
-.pp-winter [data-premium-nav] { --pp-nav-gold:#d9f5ff; --pp-nav-ink:#f3fbff; }
+/* The dock keeps its standard button colours over a blue winter foundation. */
 .pp-winter .pp-nav-shell::before {
-  background: linear-gradient(180deg,#b9f6ff00,#baf5ff 43%,#67d2ff) !important;
-  box-shadow: none;
+  background: linear-gradient(180deg,#0096ff00,#0096ff 75%);
+  box-shadow:none;
 }
-.pp-winter .pp-nav-dock,
-.pp-winter .pp-nav-flyout,
-.pp-winter .pp-nav-primary,
-.pp-winter .pp-nav-secondary {
-  background: var(--winter-panel) !important;
-  border-color: #d5f3ff !important;
-  box-shadow: inset 0 1px 0 #ffffff55,0 4px 16px #09284564 !important;
+.pp-winter .pp-nav-dock {
+  background:var(--winter-panel);
+  border-color:#d5f3ff;
 }
-.pp-winter .pp-nav-dock::before {
-  height: 4px; top:-2px; left:12%; right:12%;
-  border-radius: 60% 44% 50% 37%;
-  background: linear-gradient(100deg,#e7f9ff,#fff 45%,#b7e4f5) !important;
-}
-html.pp-winter .pp-nav-shell :is(.pp-nav-dock > :is(a,button),.pp-nav-flyout a) {
-  background: var(--winter-drift),var(--winter-button) !important;
-  border-color: #b8e2f5 !important;
-  color: var(--winter-ink) !important;
-  box-shadow: inset 0 1px 0 #e3f9ff40 !important;
-  text-shadow:none !important;
-}
-html.pp-winter .pp-nav-dock > :is(.is-active,[aria-expanded=true]) {
-  border-color:#f4fcff !important;
-  box-shadow:inset 0 0 0 2px #e8f8ff,0 0 10px #c7faff9e !important;
-}
-html.pp-winter .pp-nav-flyout a[data-nav-audience=everyone] {
-  --winter-button:#a8ddff;
-}
-html.pp-winter .pp-nav-shell:has([aria-expanded=true]) .pp-nav-dock > .pp-nav-home {
-  background: var(--winter-drift),var(--winter-button) !important;
-  color: var(--winter-ink) !important;
-  box-shadow:inset 0 1px 0 #e3f9ff40 !important;
-}
-html.pp-winter .pp-nav-flyout a svg { stroke:currentColor !important; }
-html.pp-winter .pp-nav-flyout a[data-nav-tone=star] svg { color:#ffdf84; filter:drop-shadow(0 0 4px #ffe0a2a0); }
-html.pp-winter .pp-nav-flyout a[data-nav-audience=everyone][data-nav-tone=star] svg { color:#715015; }
-html.pp-winter :is(.pp-nav-primary,.pp-nav-secondary)::before {
-  background: var(--winter-drift),var(--winter-blue) !important;
-  box-shadow: 0 1px 8px #9de6ff67 !important;
-}
-html.pp-winter :is(.pp-nav-primary,.pp-nav-secondary) a[aria-current] {
-  background: transparent !important;
-  color: #10324e !important;
-  text-shadow: none !important;
-}
-
-html.pp-winter :is(.pp-nav-primary,.pp-nav-secondary) a:not([aria-current]) { color:#ecf8ff !important; }
 
 /* Gold at the centre of the ice. A fixed twinkle remains in reduced-motion mode. */
 .pp-winter-star-page :is(body > header h1,.awards-header h1)::after,
