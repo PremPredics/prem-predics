@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'prem-predics-pwa-v146';
+const CACHE_VERSION = 'prem-predics-pwa-v147';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -20,8 +20,8 @@ const APP_SHELL = [
   './assets/js/league-navigation.js?v=20261030-restore',
   './assets/js/notifications.js?v=20261201-five-hour-reminders',
   './assets/css/notifications.css?v=20261027-clear',
-  './assets/js/seasonal-theme.js?v=20261027',
-  './assets/css/seasonal-theme.css?v=20261027-orange',
+  './assets/js/seasonal-theme.js?v=20261206-winter-contrast',
+  './assets/css/seasonal-theme.css?v=20261206-winter-contrast',
   './assets/winter/winter-landscape.webp',
   './assets/winter/winter-crest.webp',
   './assets/css/halloween-choice-panels.css?v=20261030-restore',
@@ -181,7 +181,7 @@ async function putInCache(cacheName, request, response) {
 
 async function networkFirstDocument(request) {
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: 'no-cache' });
     await putInCache(RUNTIME_CACHE, request, response.clone());
     return response;
   } catch {
