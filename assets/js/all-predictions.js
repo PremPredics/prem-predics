@@ -37,7 +37,11 @@ const predictionPowerKeys = new Set([
   'power_pessimist',
   'power_hedge',
   'power_snow',
+  'super_score',
 ]);
+
+// super_score_bonus_details awards these separately from prediction_fixture_scores.
+const superScorePointsPerMatch = 3;
 
 const effectNameOverrides = {
   curse_gambler: 'Curse of the Random',
@@ -95,6 +99,10 @@ function effectName(effect) {
 
 function effectDescription(effect) {
   const key = effectKey(effect);
+  if (key === 'super_score') {
+    const pick = normaliseNested(effect.super_score_picks);
+    return `Selected scoreline ${pick.home_goals}–${pick.away_goals} (home–away)\n\n+${superScorePointsPerMatch} UC for this match\n\nEvery matching result this gameweek earns the bonus, even if the match prediction was wrong or missing.`;
+  }
   return effectDescriptionOverrides[key] || effectDefinition(effect).description || 'This curse affects this prediction.';
 }
 
@@ -328,12 +336,24 @@ function isEffectForGameweek(effect, gameweek) {
 }
 
 async function loadPredictionEffects(gameweek) {
-  const { data, error } = await supabase
+  // Only request a member's saved scoreline once the gameweek has started.
+  const showPicks = isPast(gameweek.first_fixture_kickoff_at);
+  const columns = [
+    'id, fixture_id, gameweek_id, start_gameweek_id, end_gameweek_id, played_at',
+    'played_by_user_id, target_user_id, status, payload',
+    'card_definitions(effect_key, name, description, category)',
+  ];
+  if (showPicks) columns.push('super_score_picks(home_goals, away_goals)');
+  const query = supabase
     .from('active_card_effects')
-    .select('id, fixture_id, gameweek_id, start_gameweek_id, end_gameweek_id, played_at, played_by_user_id, target_user_id, status, payload, card_definitions(effect_key, name, description, category)')
+    .select(columns.join(','))
     .eq('competition_id', state.league.id)
-    .eq('season_id', state.league.season_id)
-    .in('status', ['active', 'resolved']);
+    .eq('season_id', state.league.season_id);
+  if (showPicks) {
+    query.eq('super_score_picks.gameweek_id', gameweek.gameweek_id)
+      .eq('super_score_picks.user_id', state.selectedUserId);
+  }
+  const { data, error } = await query.in('status', ['active', 'resolved']);
 
   if (error) {
     throw error;
@@ -439,6 +459,12 @@ function predictionPowersForFixture(fixture, effects, context = {}) {
     .filter(isPredictionPower)
     .filter((effect) => {
       const key = effectKey(effect);
+      if (key === 'super_score') {
+        const pick = normaliseNested(effect.super_score_picks);
+        return pick?.home_goals != null && pick.away_goals != null
+          && pick.home_goals === context.result?.home_goals
+          && pick.away_goals === context.result?.away_goals;
+      }
       if (key === 'power_pessimist') {
         return Boolean(context.showPessimist);
       }
@@ -480,14 +506,31 @@ function renderCurseMarker(fixture, curses) {
   return `<button class="curse-marker" type="button" data-card-fixture="${fixture.id}" data-card-kind="curse" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><span>&#9760;</span></button>`;
 }
 
-function renderPowerMarker(fixture, powers) {
+function renderPowerMarker(fixture, powers, bonus, slot) {
   if (!powers.length) {
     return '';
   }
 
-  const label = powers.length === 1 ? 'View active power' : `View ${powers.length} active powers`;
-  const markerClass = powers.some((effect) => effectCategory(effect) === 'super') ? 'super-marker' : 'power-marker';
-  return `<button class="${markerClass}" type="button" data-card-fixture="${fixture.id}" data-card-kind="power" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><span>&#9994;</span></button>`;
+  const kind = bonus ? 'super' : 'power';
+  const label = bonus
+    ? `View Super Score (+${bonus} UC)`
+    : (powers.length === 1 ? 'View active power' : `View ${powers.length} active powers`);
+  const markerId = slot ? `${fixture.id}:${slot}` : fixture.id;
+  state.visibleEffectsByFixture.set(`${markerId}:${kind}`, powers);
+  return `<button class="${kind}-marker" type="button" data-card-fixture="${escapeHtml(markerId)}" data-card-kind="${kind}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><span>&#9994;</span></button>`;
+}
+
+function renderPredictionActions(fixture, powers, curses, points, slot) {
+  const bonus = powers.filter((power) => effectKey(power) === 'super_score').length * superScorePointsPerMatch;
+  const total = points + bonus;
+  return `
+    <span class="row-actions">
+      ${renderPowerMarker(fixture, powers, bonus, slot)}
+      ${renderCurseMarker(fixture, curses)}
+      ${total ? `<span class="uc-point-badge" aria-label="${total} UC points">${total}</span>` : ''}
+    </span>
+    ${bonus ? `<span class="super-score-breakdown">Prediction ${points} <b>+${bonus} Super Score</b></span>` : ''}
+  `;
 }
 
 function pessimistSucceeded(fixtures, results) {
@@ -568,11 +611,11 @@ function openCurseModal(fixtureId, kind = 'curse') {
 
   const titleElement = curseModal.querySelector('h2');
   if (titleElement) {
-    titleElement.textContent = kind === 'power'
-      ? (effects.length === 1 ? 'Active Power' : 'Active Powers')
-      : (effects.length === 1 ? 'Active Curse' : 'Active Curses');
+    const plural = effects.length > 1;
+    const heading = { super: 'Super Card', power: 'Power', curse: 'Curse' }[kind];
+    titleElement.textContent = kind === 'super' && plural ? 'Active Cards' : `Active ${heading}${plural ? 's' : ''}`;
   }
-  let activeIndex = 0;
+  let activeIndex = kind === 'super' ? effects.findIndex((effect) => effectKey(effect) === 'super_score') : 0;
   const renderPage = () => {
     curseModalBody.classList.remove('audit-trail');
     curseModalBody.innerHTML = `
@@ -626,7 +669,7 @@ function wireResultRows() {
 
     row.addEventListener('click', toggle);
     row.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
+      if (event.target === row && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         toggle();
       }
@@ -666,11 +709,14 @@ async function renderPredictionRows(gameweek) {
   const showPessimistPowers = pessimistSucceeded(fixtures, results);
   const primaryPredictions = predictions.primary;
   const hedgePredictions = predictions.hedges;
-  const hedgesByFixture = new Map();
-  hedgePredictions.forEach((prediction) => {
-    const rows = hedgesByFixture.get(prediction.fixture_id) || [];
-    rows.push(prediction);
-    hedgesByFixture.set(prediction.fixture_id, rows);
+  // A fixture earns one total even if multiple prediction slots tie. Prefer the primary on ties.
+  const scoringPredictions = new Map(primaryPredictions);
+  hedgePredictions.forEach((hedge) => {
+    const result = results.get(hedge.fixture_id);
+    const current = scoringPredictions.get(hedge.fixture_id);
+    if (result && (!current || rawPredictionPoints(hedge, result) > rawPredictionPoints(current, result))) {
+      scoringPredictions.set(hedge.fixture_id, hedge);
+    }
   });
 
   const fixtureRows = fixtures.map((fixture) => {
@@ -692,27 +738,24 @@ async function renderPredictionRows(gameweek) {
     const result = results.get(fixture.id);
     const scored = fixtureScores.get(fixture.id);
     const hadCleanSheet = Boolean(result?.had_clean_sheet || Number(result?.home_goals) === 0 || Number(result?.away_goals) === 0);
-    const fixtureHedges = canViewPrediction ? (hedgesByFixture.get(fixture.id) || []) : [];
-    const primaryRawPoints = rawPredictionPoints(primaryPrediction, result);
-    const bestRawPoints = Math.max(primaryRawPoints, ...fixtureHedges.map((hedge) => rawPredictionPoints(hedge, result)));
-    const primaryUnused = fixtureHedges.length > 0 && primaryPrediction && primaryRawPoints < bestRawPoints;
+    const primaryUnused = canViewPrediction && scoringPredictions.get(fixture.id) !== primaryPrediction;
     const resultClass = scored
       ? (scored.is_correct_score ? 'correct-score' : scored.is_correct_result ? 'correct-result' : (locked && prediction && result ? 'incorrect' : ''))
       : predictionClass(prediction, result, locked);
-    const points = Number(scored?.points || 0);
+    const points = primaryUnused ? 0 : Number(scored?.points || 0);
     const curses = canViewPrediction
       ? predictionCursesForFixture(fixture, predictionEffects, prediction, override)
       : [];
     const powers = (locked || sameId(state.selectedUserId, state.user.id))
       ? predictionPowersForFixture(fixture, predictionEffects, {
         showPessimist: showPessimistPowers,
+        result: locked && !primaryUnused ? result : null,
         points,
         isCorrectResult: Boolean(scored?.is_correct_result),
         hadCleanSheet,
       })
       : [];
     state.visibleEffectsByFixture.set(`${fixture.id}:curse`, curses);
-    state.visibleEffectsByFixture.set(`${fixture.id}:power`, powers);
     const score = predictionScoreText(prediction, locked, canViewPrediction);
     const actualScore = result
       ? `${result.home_goals}-${result.away_goals}`
@@ -723,11 +766,7 @@ async function renderPredictionRows(gameweek) {
         <span>${escapeHtml(teamName(fixture.home_team_id))}</span>
         <strong>${escapeHtml(score)}</strong>
         <span>${escapeHtml(teamName(fixture.away_team_id))}</span>
-        <span class="row-actions">
-          ${renderPowerMarker(fixture, powers)}
-          ${renderCurseMarker(fixture, curses)}
-          ${!primaryUnused && points ? `<span class="uc-point-badge" aria-label="${points} UC points">${points}</span>` : ''}
-        </span>
+        ${renderPredictionActions(fixture, powers, curses, points)}
         <span class="actual-result-row" aria-hidden="true">
           <span class="actual-result-label">FT</span>
           <span class="actual-result-home">${escapeHtml(teamName(fixture.home_team_id))}</span>
@@ -758,15 +797,13 @@ async function renderPredictionRows(gameweek) {
       const result = results.get(fixture.id);
       const scored = fixtureScores.get(fixture.id);
       const hadCleanSheet = Boolean(result?.had_clean_sheet || Number(result?.home_goals) === 0 || Number(result?.away_goals) === 0);
-      const fixtureHedges = hedgesByFixture.get(fixture.id) || [];
-      const primaryPrediction = primaryPredictions.get(fixture.id);
-      const hedgeRawPoints = rawPredictionPoints(prediction, result);
-      const bestRawPoints = Math.max(rawPredictionPoints(primaryPrediction, result), ...fixtureHedges.map((hedge) => rawPredictionPoints(hedge, result)));
-      const hedgeUnused = hedgeRawPoints < bestRawPoints;
+      const hedgeUnused = Boolean(result) && scoringPredictions.get(fixture.id) !== prediction;
+      const points = hedgeUnused ? 0 : Number(scored?.points || 0);
       const resultClass = predictionClass(prediction, result, locked);
       const powers = predictionPowersForFixture(fixture, predictionEffects, {
         showPessimist: showPessimistPowers,
-        points: hedgeUnused ? 0 : Number(scored?.points || 0),
+        result: locked && !hedgeUnused ? result : null,
+        points,
         isCorrectResult: Boolean(scored?.is_correct_result),
         hadCleanSheet,
       });
@@ -777,10 +814,7 @@ async function renderPredictionRows(gameweek) {
           <span>${escapeHtml(teamName(fixture.home_team_id))}</span>
           <strong>${escapeHtml(`${prediction.home_goals}-${prediction.away_goals}`)}</strong>
           <span>${escapeHtml(teamName(fixture.away_team_id))}</span>
-          <span class="row-actions">
-            ${renderPowerMarker(fixture, powers)}
-            ${!hedgeUnused && Number(scored?.points || 0) ? `<span class="uc-point-badge" aria-label="${Number(scored.points)} UC points">${Number(scored.points)}</span>` : ''}
-          </span>
+          ${renderPredictionActions(fixture, powers, [], points, prediction.prediction_slot)}
           <span class="actual-result-row" aria-hidden="true">
             <span class="actual-result-label">FT</span>
             <span class="actual-result-home">${escapeHtml(teamName(fixture.home_team_id))}</span>

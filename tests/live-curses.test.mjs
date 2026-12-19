@@ -118,7 +118,8 @@ test('Live Curses UI is linked, realtime, personalised and PWA-cached', () => {
   assert.match(pageHtml, /\.hero-stat:nth-child\(3\) \{ --stat-color: #4ade80; \}/);
   assert.match(pageHtml, /\.hero-stat \{[^}]*min-height: 62px;/s);
   assert.match(pageHtml, /@media \(max-width: 480px\)[^]*\.hero-stat \{ min-height: 54px;/);
-  assert.match(worker, /prem-predics-pwa-v89/);
+  const cacheVersion = worker.match(/const CACHE_VERSION = 'prem-predics-pwa-v(\d+)'/);
+  assert.ok(Number(cacheVersion?.[1]) >= 89, 'Live Curses requires cache version 89 or newer');
   assert.match(worker, /\.\/live-curses\.html/);
   assert.match(realtimeMigration, /pg_publication_tables/);
   assert.match(realtimeMigration, /alter publication supabase_realtime add table public\.active_card_effects/);
