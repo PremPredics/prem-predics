@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'prem-predics-pwa-v147';
+const CACHE_VERSION = 'prem-predics-pwa-v148';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -11,13 +11,13 @@ const APP_SHELL = [
   './assets/js/leaderboard-history.js?v=20261031-form',
   './assets/js/leaderboard-history-model.js?v=20261031-form',
   './assets/css/leaderboard-history.css?v=20261031-inline-form',
-  './assets/css/league-navigation.css?v=20261030-restore',
+  './assets/css/league-navigation.css?v=20261219-league-switcher',
   './assets/css/league-hub-actions.css?v=20261102-disclosures',
   './assets/css/required-action-alerts.css?v=20261101',
   './assets/css/league-return.css?v=20261027',
   './assets/js/league-return.js?v=20261027-release',
   './assets/js/league.js?v=20261101-centred-name',
-  './assets/js/league-navigation.js?v=20261030-restore',
+  './assets/js/league-navigation.js?v=20261219-league-switcher',
   './assets/js/notifications.js?v=20261201-five-hour-reminders',
   './assets/css/notifications.css?v=20261027-clear',
   './assets/js/seasonal-theme.js?v=20261206-winter-contrast',

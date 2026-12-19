@@ -1053,7 +1053,7 @@ footer {
 <link rel="icon" type="image/png" sizes="32x32" href="assets/pwa/favicon-32.png">
 <link rel="stylesheet" href="assets/css/page-loader.css?v=20261030-restore">
 <link rel="stylesheet" href="assets/css/league-pages-polish.css?v=20261030-restore">
-<link rel="stylesheet" href="assets/css/league-navigation.css?v=20261030-restore">
+<link rel="stylesheet" href="assets/css/league-navigation.css?v=20261219-league-switcher">
 <link rel="stylesheet" href="assets/css/seasonal-theme.css?v=20261206-winter-contrast">
 <link rel="stylesheet" href="assets/css/halloween-choice-panels.css?v=20261030-restore">
 <script src="assets/js/seasonal-theme.js?v=20261206-winter-contrast" defer></script>
@@ -1091,7 +1091,28 @@ body.pp-refined .league-panel .gameweek-card strong{font-size:clamp(.8rem,2.9vw,
   <nav id="league-navigation" class="league-navigation" aria-label="League navigation and account" inert>
     <p class="league-navigation-label">QUICK LINKS</p>
     <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Home</span></a>
-    <a href="leagues.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/></svg><span>My Leagues</span></a>
+    <details class="league-switcher">
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/></svg>
+        <span>My Leagues</span>
+        <svg class="league-switcher-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="league-switcher-panel">
+        <p class="league-switcher-status" role="status">Loading leagues…</p>
+        <button type="button" class="league-switcher-retry" hidden>Try again</button>
+        <ul class="league-switcher-list"></ul>
+      </div>
+      <template>
+        <li>
+          <a class="league-switcher-link">
+            <span class="league-switcher-name" dir="auto"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            <span class="league-switcher-current" aria-hidden="true">✓ Current league</span>
+            <span class="league-switcher-count" aria-hidden="true">👤 <span></span></span>
+          </a>
+        </li>
+      </template>
+    </details>
     <a href="how-to-play.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01"/></svg><span>How To Play</span></a>
     <a href="profile.html" data-profile-link class="league-navigation-profile"><span class="league-navigation-avatar" data-profile-avatar>P</span><span>Edit Profile</span></a>
     <button class="league-navigation-logout" type="button" data-sign-out><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg><span>Logout</span></button>
@@ -1159,7 +1180,7 @@ body.pp-refined .league-panel .gameweek-card strong{font-size:clamp(.8rem,2.9vw,
 <script type="module" src="assets/js/site-auth.js?v=20260828-startup-reliability"></script>
 <script type="module" src="assets/js/league.js?v=20261101-centred-name"></script>
 <script src="assets/js/pwa.js?v=20261030-restore" defer></script>
-<script src="assets/js/league-navigation.js?v=20261030-restore" defer></script>
+<script src="assets/js/league-navigation.js?v=20261219-league-switcher" defer></script>
 <script src="assets/js/wider-polish.js" defer></script>
 <script src="assets/js/legal-footer.js" defer></script>
 <script type="module" src="assets/js/premium-navigation.js?v=20261101-audience"></script>
