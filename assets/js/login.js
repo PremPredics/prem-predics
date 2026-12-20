@@ -1,4 +1,3 @@
-import { supabase } from './supabase-client.js';
 import { getMatchingCountry, populateCountryOptions } from './countries.js';
 
 const form = document.querySelector('[data-auth-form]');
@@ -22,6 +21,12 @@ let isSubmitting = false;
 let isRedirecting = false;
 
 const PASSWORD_RESET_REDIRECT_URL = 'https://prempredics.com/reset-password.html';
+
+// Keep the form usable while the network loads the auth library.
+async function getClient() {
+  const { supabase } = await import('./supabase-client.js');
+  return supabase;
+}
 
 const fallbackPremierLeagueTeams = [
   'Bournemouth',
@@ -75,6 +80,7 @@ function setFormBusy(isBusy) {
   });
   forgotPasswordButton.setAttribute('aria-disabled', String(isBusy));
   recoveryBackButton.disabled = isBusy;
+  form.setAttribute('aria-busy', String(isBusy));
 }
 
 function safeRedirect(target = redirectTarget()) {
@@ -144,6 +150,7 @@ async function loadFavoriteTeams() {
   }
 
   try {
+    const supabase = await getClient();
     const { data, error } = await supabase
       .from('teams')
       .select('id, name')
@@ -193,7 +200,7 @@ form.addEventListener('submit', async (event) => {
   }
 
   isSubmitting = true;
-  setMessage('Working...', 'info');
+  setMessage(mode === 'recovery' ? 'Requesting a reset link…' : 'Working…', 'info');
   setFormBusy(true);
 
   const formData = new FormData(form);
@@ -213,6 +220,7 @@ form.addEventListener('submit', async (event) => {
     : null;
 
   try {
+    const supabase = await getClient();
     if (mode === 'recovery') {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: PASSWORD_RESET_REDIRECT_URL,
@@ -222,7 +230,7 @@ form.addEventListener('submit', async (event) => {
         throw error;
       }
 
-      setMessage('If an account exists for that email, a password reset link is on its way. Check your inbox and spam folder.', 'success');
+      setMessage('If you have an account, check your inbox or spam folder. Open the newest link in your browser, even on another device.', 'success');
       return;
     }
 
@@ -298,10 +306,14 @@ form.addEventListener('submit', async (event) => {
 
     safeRedirect();
   } catch (error) {
-    const fallbackMessage = mode === 'recovery'
-      ? 'We could not send a reset email right now. Wait a moment, then try again.'
-      : 'Something went wrong. Please try again.';
-    setMessage(mode === 'recovery' ? fallbackMessage : error.message || fallbackMessage, 'error');
+    if (mode === 'recovery') {
+      const busy = error?.status === 429;
+      setMessage(busy
+        ? 'Too many requests. Wait a few minutes before requesting another link.'
+        : 'We couldn’t request a reset link. Check your connection and try again.', 'error');
+    } else {
+      setMessage(error.message || 'Something went wrong. Please try again.', 'error');
+    }
   } finally {
     if (!isRedirecting) {
       isSubmitting = false;
@@ -310,28 +322,30 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-const { data, error } = await supabase.auth.getUser();
-let existingUser = data?.user || null;
-
-if (!existingUser && error && !navigator.onLine) {
-  const { data: sessionData } = await supabase.auth.getSession();
-  existingUser = sessionData?.session?.user || null;
-}
-
-if (existingUser) {
-  safeRedirect();
-}
-
-if (!navigator.onLine) {
-  window.location.replace('offline.html');
-} else {
-  await loadFavoriteTeams();
-  populateCountryOptions(nationalityOptions);
+async function initializeLogin() {
   const params = new URLSearchParams(window.location.search);
-  setMode(params.get('mode') === 'recovery' ? 'recovery' : 'signin');
+  const recovery = params.get('mode') === 'recovery';
+  const updated = params.get('password_reset') === 'success';
+  setMode(recovery ? 'recovery' : 'signin');
+  setFormBusy(false);
+  populateCountryOptions(nationalityOptions);
+  void loadFavoriteTeams();
 
-  if (params.get('password_reset') === 'success') {
+  if (updated) {
     setMessage('Your password has been updated. Log in with your new password.', 'success');
-    window.history.replaceState(null, '', 'login.html');
+    try { window.history.replaceState(null, '', 'login.html'); } catch { /* Embedded browser. */ }
+  }
+  if (recovery || updated) return;
+
+  try {
+    const supabase = await getClient();
+    const { data } = await supabase.auth.getUser();
+    if (data?.user && mode === 'signin' && !isSubmitting) safeRedirect();
+  } catch {
+    if (mode === 'signin' && !isSubmitting) {
+      setMessage('Check your connection and try again.', 'error');
+    }
   }
 }
+
+if (!window.ppOpeningRecovery) void initializeLogin();

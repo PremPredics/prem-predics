@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<script src="assets/js/recovery-link.js?v=20261220-recovery"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <title>Prem Predics - Login</title>
 <style>
@@ -367,10 +369,10 @@ footer {
 
     <h2 data-auth-title>Log In</h2>
 
-    <form data-auth-form>
+    <form data-auth-form method="post">
       <label>
         Email address
-        <input name="email" type="email" autocomplete="email" required>
+        <input name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required>
       </label>
 
       <p class="recovery-intro" data-recovery-intro hidden>
@@ -433,8 +435,8 @@ footer {
         </div>
       </div>
 
-      <button class="primary-btn" type="submit" data-auth-submit>Log In</button>
-      <p class="message" data-auth-message></p>
+      <button class="primary-btn" type="submit" data-auth-submit disabled>Log In</button>
+      <p class="message" data-auth-message role="status" aria-live="polite"></p>
     </form>
 
     <button class="secondary-link recovery-back" type="button" data-recovery-back hidden>Back to Log In</button>
@@ -446,7 +448,7 @@ footer {
 
 <footer>2026 Prem Predics | Login</footer>
 
-<script type="module" src="assets/js/login.js?v=20260820-username-28"></script>
+<script type="module" src="assets/js/login.js?v=20261220-recovery"></script>
 <script src="assets/js/pwa.js?v=20261027-theme" defer></script>
 <script src="assets/js/wider-polish.js" defer></script>
 <script src="assets/js/legal-footer.js" defer></script>

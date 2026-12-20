@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'prem-predics-pwa-v149';
+const CACHE_VERSION = 'prem-predics-pwa-v150';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -74,7 +74,7 @@ const APP_SHELL = [
   './assets/splash.png',
   './assets/css/legal-pages.css',
   './assets/css/pwa-install.css',
-  './assets/css/password-reset.css',
+  './assets/css/password-reset.css?v=20261220-recovery',
   './assets/css/page-loader.css?v=20261030-restore',
   './assets/css/slick-pages.css?v=20260901-slick-v3',
   './assets/css/hub-return-button.css?v=20260901-v1',
@@ -107,7 +107,7 @@ const APP_SHELL = [
   './assets/js/medal-progress.js',
   './assets/js/leagues.js?v=20261101-name20',
   './assets/js/legal-footer.js',
-  './assets/js/login.js?v=20260820-username-28',
+  './assets/js/login.js?v=20261220-recovery',
   './assets/js/medals.js?v=20260831-football-loader-v1',
   './assets/js/page-loader.js?v=20260920-adaptive',
   './assets/js/prediction-hub.js',
@@ -116,7 +116,9 @@ const APP_SHELL = [
   './assets/js/pwa.js',
   './assets/js/pwa.js?v=20261030-restore',
   './assets/js/pwa.js?v=20261027-home-centred',
-  './assets/js/reset-password.js',
+  './assets/js/recovery-link.js?v=20261220-recovery',
+  './assets/js/reset-password.js?v=20261220-recovery',
+  './assets/js/supabase-factory.js',
   './assets/js/site-auth.js?v=20260828-startup-reliability',
   './assets/js/star-man-hub.js',
   './assets/js/star-man.js?v=20261102-haptics',
@@ -159,7 +161,9 @@ function isDocumentRequest(request) {
 
 function isPasswordResetDocument(url) {
   return url.origin === self.location.origin
-    && url.pathname.endsWith('/reset-password.html');
+    && (url.pathname.endsWith('/reset-password.html')
+      || url.searchParams.get('type') === 'recovery'
+      || ['access_token', 'refresh_token', 'token_hash', 'code'].some((name) => url.searchParams.has(name)));
 }
 
 function isLocalAppAsset(url) {

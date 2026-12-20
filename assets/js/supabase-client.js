@@ -1,20 +1,8 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createPremPredicsClient } from './supabase-factory.js';
+export { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-factory.js';
 
-export const SUPABASE_URL = 'https://bduiyeddwlgxzpzbelqf.supabase.co';
-export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_-h1kA0MhtiH4_RuZBxKGbg_thh6RRG-';
-
-function noStoreFetch(input, init = {}) {
-  return fetch(input, {
-    ...init,
-    cache: 'no-store',
-  });
-}
-
-export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  global: {
-    fetch: noStoreFetch,
-  },
-});
+// A reset email may be opened in a different browser from the one requesting it.
+export const supabase = createPremPredicsClient({ flowType: 'implicit' });
 
 window.premPredicsSupabase = supabase;
 // Auth listeners must not call Supabase while its internal auth lock is held.
