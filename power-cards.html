@@ -6384,12 +6384,14 @@ body.pp-card-load-failed #mainGameLayout { display:none !important; }
 <link rel="stylesheet" href="assets/css/seasonal-theme.css?v=20261206-winter-contrast">
 <script src="assets/js/seasonal-theme.js?v=20261206-winter-contrast" defer></script>
 <link rel="stylesheet" href="assets/css/premium-navigation.css?v=20261220-league-nav">
+<link rel="stylesheet" href="assets/css/card-shop.css?v=20261221">
+<link rel="stylesheet" href="assets/css/matchday.css?v=20261221">
 </head>
 <body class="pp-page-loading pp-card-data-pending" data-page-loader-title="Loading Cards Page..." data-require-auth="true" data-require-league="true">
 
 <button class="back-home-btn" onclick="window.location.href='league.html' + window.location.search">Back To League Hub</button>
 
-<h1>Prem Predics - Cards</h1>
+<h1><span class="pp-brand">Prem Predics</span> <span class="hand-title">Cards</span><span class="shop-title">Shop</span></h1>
 
 <div class="mobile-fixed-actions" id="mobileFixedActions"></div>
 
@@ -6521,16 +6523,21 @@ body.pp-card-load-failed #mainGameLayout { display:none !important; }
   </div>
 
   <!-- Deck Choice Modal -->
-  <div class="deck-choice-modal" id="deckChoiceModal">
+  <div class="deck-choice-modal" id="deckChoiceModal" role="dialog" aria-modal="true" aria-labelledby="deckChoiceTitle">
     <div class="deck-choice-wrapper">
-      <div class="deck-choice-question">Choose a deck to draw from</div>
-      <div class="deck-choice-medals">
-        <span>Regular medals: <strong data-draw-regular-medals>0</strong></span>
-        <span>Super medals: <strong data-draw-super-medals>0</strong></span>
-      </div>
+      <h2 class="deck-choice-question" id="deckChoiceTitle">Choose your deck</h2>
+      <p class="shop-hint">Tap a deck to spend one medal and draw.</p>
       <div class="deck-choice-cards">
-        <div class="deck-choice-card regular" data-deck-choice="regular" onclick="startCardReveal('regular')">Regular Deck</div>
-        <div class="deck-choice-card premium" data-deck-choice="premium" onclick="startCardReveal('premium')">Premium Deck</div>
+        <button type="button" class="deck-choice-card regular" data-deck-choice="regular" onclick="startCardReveal('regular')">
+          <span class="shop-mini" aria-hidden="true"></span>
+          <span class="shop-deck-copy"><strong>Regular Deck</strong><small>Power or Curse Card</small><span>1 Regular medal</span></span>
+          <span class="shop-stock"><strong data-draw-regular-medals>–</strong>available</span>
+        </button>
+        <button type="button" class="deck-choice-card premium" data-deck-choice="premium" onclick="startCardReveal('premium')">
+          <span class="shop-mini" aria-hidden="true"></span>
+          <span class="shop-deck-copy"><strong>Premium Deck</strong><small>Super Card</small><span>1 Super medal</span></span>
+          <span class="shop-stock"><strong data-draw-super-medals>–</strong>available</span>
+        </button>
       </div>
       <div class="card-preview-buttons">
         <button class="card-preview-btn back" style="max-width: 220px;" onclick="closeDeckChoice()">Back</button>
@@ -6539,9 +6546,9 @@ body.pp-card-load-failed #mainGameLayout { display:none !important; }
   </div>
 
   <!-- Deck Overview Modal -->
-  <div class="card-preview-modal deck-overview-modal" id="deckOverviewModal">
+  <div class="card-preview-modal deck-overview-modal" id="deckOverviewModal" role="dialog" aria-modal="true" aria-labelledby="decksTitle">
     <div class="deck-overview-wrapper">
-      <div class="deck-overview-title">Card Decks</div>
+      <h2 id="decksTitle" class="deck-overview-title">Card Decks</h2>
       <div class="deck-overview-panel">
         <div class="decks-container" id="decksContainer"></div>
       </div>
@@ -6678,12 +6685,66 @@ body.pp-card-load-failed #mainGameLayout { display:none !important; }
     </div>
   </div>
 
-  <!-- Shop: original draw/deck actions relocated here, handlers unchanged. -->
-  <section class="cards-shop-panel" id="cardsShopPanel" aria-label="Shop" hidden>
-    <h2>Shop</h2>
-    <div class="side-actions shop-actions" id="shopActionArea">
-      <button class="side-action-btn deck-action-btn" type="button" onclick="openDeckOverview()"><span class="desktop-label">View All Decks</span><span class="mobile-label">View All Decks</span></button>
-      <button class="side-action-btn draw-card-btn" type="button" onclick="openDeckChoice()"><span class="desktop-label">Draw Card</span><span class="mobile-label">Draw Cards</span></button>
+  <section class="cards-shop-panel" id="cardsShopPanel" aria-labelledby="shopTitle" hidden>
+    <svg width="0" height="0" aria-hidden="true" class="shop-symbols">
+      <defs>
+        <linearGradient id="shopFoil" x1="0" y1="0" x2=".85" y2="1">
+          <stop stop-color="#ffeda3"/><stop offset=".24" stop-color="#ffbb39"/><stop offset=".48" stop-color="#fff9d7"/><stop offset=".62" stop-color="#ffd76e"/><stop offset="1" stop-color="#e88a1f"/>
+        </linearGradient>
+        <symbol id="shopStar" viewBox="0 0 40 40">
+          <path fill="url(#shopFoil)" stroke="#fff0ab" d="m20 2 5.5 11.5L38 15.2l-9 9 2.2 12.4L20 30.8 8.8 36.6 11 24.2l-9-9 12.5-1.7Z"/>
+          <path fill="#aa500b" opacity=".42" d="M20 2v19l5.5-7.5ZM38 15.2 20 21l9 3.2ZM31.2 36.6 20 21v9.8ZM8.8 36.6 20 21l-9 3.2ZM2 15.2 20 21l-5.5-7.5Z"/>
+        </symbol>
+        <symbol id="shopMedal" viewBox="0 0 44 48">
+          <path fill="currentColor" d="M3 2h14l5 9 5-9h14L27 24H17Z"/>
+          <path fill="#fff" opacity=".47" d="M8 2h3l9 14-2 2Zm25 0h3l-9 16-2-2Z"/>
+          <circle cx="22" cy="29" r="17" fill="url(#shopFoil)" stroke="#fff5c5"/>
+          <circle cx="22" cy="29" r="13.5" fill="#924608" stroke="#cc7b00"/>
+          <use href="#shopStar" x="11" y="18" width="22" height="22"/>
+        </symbol>
+        <symbol id="shopChevron" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/>
+        </symbol>
+      </defs>
+    </svg>
+    <div class="shop-heading">
+      <h2 id="shopTitle">Card Shop</h2>
+      <a id="shopProgress" hidden>Medal progress <svg aria-hidden="true"><use href="#shopChevron"/></svg></a>
+    </div>
+    <div class="shop-wallet" role="status" aria-label="Available medals" aria-atomic="true">
+      <div><svg aria-hidden="true"><use href="#shopMedal"/></svg><span>Regular medals</span><strong data-regular-medals>–</strong></div>
+      <div><svg aria-hidden="true"><use href="#shopMedal"/></svg><span>Super medals</span><strong data-super-medals>–</strong></div>
+    </div>
+    <div class="shop-stage" aria-hidden="true">
+      <div class="shop-card shop-power">
+        <svg viewBox="0 0 64 72"><path fill="currentColor" d="M40 2 6 41h20L18 70l40-44H36Z"/><path fill="#98e7ff" d="m40 2-9 30h17L18 70l40-44H36Z"/></svg>
+        <span>Power</span>
+      </div>
+      <div class="shop-card shop-super">
+        <svg viewBox="0 0 80 90">
+          <path d="M40 6q14 10 33 10c-2 34-7 51-33 66C14 67 9 50 7 16Q26 16 40 6Z" fill="#2a1943" stroke="url(#shopFoil)" stroke-width="4"/>
+          <path d="M40 13q11 7 27 8C64 47 60 62 40 75 20 62 16 47 13 21q16-1 27-8Z" fill="none" stroke="#ffd67c" opacity=".7"/>
+          <use href="#shopStar" x="17" y="17" width="46" height="46"/>
+        </svg>
+        <span>Super</span>
+      </div>
+      <div class="shop-card shop-curse">
+        <svg viewBox="0 0 64 72"><path fill="currentColor" fill-rule="evenodd" d="M32 6C12 6 4 17 4 32q0 15 15 19v11h6v-8h4v8h6v-8h4v8h6V51q15-4 15-19C60 17 52 6 32 6Zm-20 21q16 4 16 9a8 8 0 0 1-16-9Zm40 0q0 17-14 13-9-7 14-13ZM32 41l-4 8h8Z"/></svg>
+        <span>Curse</span>
+      </div>
+    </div>
+    <p class="shop-hint" id="shopHint">Checking your medals…</p>
+    <div class="shop-actions" id="shopActionArea">
+      <button class="draw-card-btn" type="button" onclick="openDeckChoice()" aria-haspopup="dialog" aria-controls="deckChoiceModal" aria-describedby="shopHint" disabled>
+        Draw a card <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+      <button class="deck-action-btn" type="button" onclick="openDeckOverview()" aria-haspopup="dialog" aria-controls="deckOverviewModal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg> View all decks
+      </button>
+    </div>
+    <div class="shop-receipt" id="shopReceipt" role="status" hidden>
+      <span>Added to your hand<strong></strong></span>
+      <a>View hand <svg aria-hidden="true"><use href="#shopChevron"/></svg></a>
     </div>
   </section>
 
@@ -6694,11 +6755,11 @@ body.pp-card-load-failed #mainGameLayout { display:none !important; }
       <div class="medal-balance-panel" aria-label="Card medal balances">
         <div class="medal-balance-row">
           <span>Regular medals</span>
-          <strong data-regular-medals>0</strong>
+          <strong data-regular-medals>–</strong>
         </div>
         <div class="medal-balance-row">
           <span>Super medals</span>
-          <strong data-super-medals>0</strong>
+          <strong data-super-medals>–</strong>
         </div>
       </div>
 
@@ -7209,7 +7270,7 @@ let lastHandSizes = { p1: 0, p2: 0 };
 let sequenceInProgress = false;
 let currentCompetitionId = new URLSearchParams(window.location.search).get('competition_id') || 'local';
 let cardRuntime = null;
-let medalBalances = { regular: 0, super: 0 };
+let medalBalances = null;
 let handRefreshTimer = null;
 let handRefreshSubscription = null;
 let liveHandRefreshTimer = null;
@@ -7715,17 +7776,19 @@ function updateDecksDisplay() {
   const container = document.getElementById('decksContainer');
   container.innerHTML = `
     <div class="deck-item">
-      <div class="deck-card-visual regular">Regular</div>
+      <div class="deck-card-visual regular" aria-hidden="true">Power<br>+ Curse</div>
       <div class="deck-info">
-        <div class="deck-label">Regular</div>
-        <div class="deck-count">${gameState.regularDeck.length}</div>
+        <div class="deck-label">Regular Deck</div>
+        <small>Power or Curse</small>
+        <div class="deck-count">${gameState.regularDeck.length} <small>left</small></div>
       </div>
     </div>
     <div class="deck-item">
-      <div class="deck-card-visual premium">Premium</div>
+      <div class="deck-card-visual premium" aria-hidden="true">Super</div>
       <div class="deck-info">
-        <div class="deck-label">Premium</div>
-        <div class="deck-count">${gameState.premiumDeck.length}</div>
+        <div class="deck-label">Premium Deck</div>
+        <small>Super</small>
+        <div class="deck-count">${gameState.premiumDeck.length} <small>left</small></div>
       </div>
     </div>
   `;
@@ -7733,16 +7796,23 @@ function updateDecksDisplay() {
 
 function updateMedalDisplays() {
   document.querySelectorAll('[data-regular-medals], [data-draw-regular-medals]').forEach((element) => {
-    element.textContent = medalBalances.regular;
+    element.textContent = medalBalances?.regular ?? '–';
   });
   document.querySelectorAll('[data-super-medals], [data-draw-super-medals]').forEach((element) => {
-    element.textContent = medalBalances.super;
+    element.textContent = medalBalances?.super ?? '–';
   });
 
-  const regularChoice = document.querySelector('[data-deck-choice="regular"]');
-  const premiumChoice = document.querySelector('[data-deck-choice="premium"]');
-  if (regularChoice) regularChoice.classList.toggle('disabled', medalBalances.regular <= 0);
-  if (premiumChoice) premiumChoice.classList.toggle('disabled', medalBalances.super <= 0);
+  document.querySelectorAll('[data-deck-choice]').forEach((choice) => {
+    const balance = choice.dataset.deckChoice === 'premium' ? medalBalances?.super : medalBalances?.regular;
+    choice.disabled = !balance;
+  });
+  const draw = document.querySelector('#shopActionArea .draw-card-btn');
+  draw.disabled = !medalBalances || (!medalBalances.regular && !medalBalances.super) || sequenceInProgress || starterCardDrawLocked();
+  document.getElementById('shopHint').textContent = !medalBalances
+    ? 'Checking your medals…'
+    : starterCardDrawLocked() ? 'Draws unlock after your starter cards arrive.'
+    : !medalBalances.regular && !medalBalances.super ? 'No medals available yet. Check your medal progress.'
+    : 'One medal per draw. Choose your deck next.';
 }
 
 function getPlayerName(playerKey) {
@@ -7927,10 +7997,39 @@ function setDeckChoiceBusy(isBusy) {
     }
   });
 
-  document.querySelectorAll('.draw-card-btn').forEach((button) => {
-    button.disabled = isBusy;
-  });
+  if (isBusy) document.querySelector('#shopActionArea .draw-card-btn').disabled = true;
+  else updateMedalDisplays();
 }
+
+function showShopDialog(id) {
+  const dialog = document.getElementById(id);
+  document.body.classList.add('card-preview-open');
+  dialog.classList.add('show');
+  // Focus the safe action so a second Enter cannot spend a medal.
+  dialog.querySelector('.back').focus({ preventScroll: true });
+}
+
+function hideShopDialog(id) {
+  document.getElementById(id).classList.remove('show');
+  document.body.classList.remove('card-preview-open');
+  document.querySelector('#shopActionArea [aria-controls="' + id + '"]').focus({ preventScroll: true });
+}
+
+document.querySelectorAll('#deckChoiceModal, #deckOverviewModal').forEach((dialog) => {
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      hideShopDialog(dialog.id);
+    } else if (event.key === 'Tab') {
+      const buttons = dialog.querySelectorAll('button:enabled');
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+  });
+});
 
 function openDeckChoice() {
   if (sequenceInProgress) {
@@ -7962,24 +8061,20 @@ function openDeckChoice() {
     return;
   }
   updateMedalDisplays();
-  document.body.classList.add('card-preview-open');
-  document.getElementById('deckChoiceModal').classList.add('show');
+  showShopDialog('deckChoiceModal');
 }
 
 function closeDeckChoice() {
-  document.getElementById('deckChoiceModal').classList.remove('show');
-  document.body.classList.remove('card-preview-open');
+  hideShopDialog('deckChoiceModal');
 }
 
 function openDeckOverview() {
   updateDecksDisplay();
-  document.body.classList.add('card-preview-open');
-  document.getElementById('deckOverviewModal').classList.add('show');
+  showShopDialog('deckOverviewModal');
 }
 
 function closeDeckOverview() {
-  document.getElementById('deckOverviewModal').classList.remove('show');
-  document.body.classList.remove('card-preview-open');
+  hideShopDialog('deckOverviewModal');
 }
 
 function openDiscardPile() {
@@ -8010,6 +8105,7 @@ async function startCardReveal(deckType) {
     return;
   }
 
+  if (!medalBalances) return;
   const neededBalance = deckType === 'premium' ? medalBalances.super : medalBalances.regular;
   if (neededBalance <= 0) {
     showSiteNotice(deckType === 'premium'
@@ -8027,6 +8123,8 @@ async function startCardReveal(deckType) {
   document.body.classList.remove('card-preview-open');
   sequenceInProgress = true;
   setDeckChoiceBusy(true);
+  const receipt = document.getElementById('shopReceipt');
+  receipt.hidden = true;
 
   try {
     const drawnResult = await cardRuntime.redeemCardDraw(deckType);
@@ -8049,6 +8147,8 @@ async function startCardReveal(deckType) {
     } else {
       await drawAndRevealCard(deckType, getCurrentPlayerKey(), normalizeCardName(drawnCards[0].card_name));
     }
+    receipt.querySelector('strong').textContent = drawnCards.map(card => normalizeCardName(card.card_name)).join(', ');
+    receipt.hidden = false;
   } catch (error) {
     sequenceInProgress = false;
     setDeckChoiceBusy(false);
@@ -8098,12 +8198,19 @@ function selectPlayerForCard(player) {
 
 function animateCardToHand(card, cardType, player, onComplete) {
   const hand = document.getElementById(player + 'Hand');
-  const handRect = hand.getBoundingClientRect();
+  // The hand has no layout in the Shop. Deal towards the visible Cards tab.
+  const shop = document.body.classList.contains('pp-cards-shop-view');
+  const target = shop ? document.querySelector('.pp-nav-primary [data-nav-tone="cards"]') : hand;
+  const handRect = target?.getBoundingClientRect();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !handRect?.width || handRect.bottom < 0 || handRect.top > innerHeight) {
+    onComplete();
+    return;
+  }
   const startX = (window.innerWidth / 2) - 36;
   const startY = (window.innerHeight / 2) - 47;
   const cardCount = gameState.players[player].hand.length;
-  const targetX = handRect.left + Math.min(Math.max(handRect.width - 82, 0), 12 + (cardCount % 7) * 18);
-  const targetY = handRect.top + 14 + Math.floor(cardCount / 7) * 18;
+  const targetX = handRect.left + (shop ? handRect.width / 2 - 36 : Math.min(Math.max(handRect.width - 82, 0), 12 + (cardCount % 7) * 18));
+  const targetY = handRect.top + (shop ? handRect.height / 2 - 47 : 14 + Math.floor(cardCount / 7) * 18);
   const animCard = document.createElement('div');
 
   animCard.className = `dealt-card-animation ${cardType}`;
@@ -8116,10 +8223,16 @@ function animateCardToHand(card, cardType, player, onComplete) {
 
   document.body.appendChild(animCard);
 
-  animCard.addEventListener('animationend', () => {
+  // Backgrounding the PWA or cancelling motion must not leave Draw locked.
+  const finish = () => {
+    if (!animCard.isConnected) return;
+    clearTimeout(fallback);
     animCard.remove();
     onComplete();
-  }, { once: true });
+  };
+  const fallback = setTimeout(finish, 1300);
+  animCard.addEventListener('animationend', finish, { once: true });
+  animCard.addEventListener('animationcancel', finish, { once: true });
 }
 
 function drawAndRevealCard(deckType, player, forcedCard = null) {
@@ -10684,14 +10797,13 @@ async function initializeCardPage() {
 
     const context = await leagueModule.loadLeagueContext();
     setPowerPageLoadProgress(40);
-    if (context.error) {
-      setActiveGameCardPanel('Private league unavailable', context.error, '');
-      applyCardPageVisibility();
-      finishPowerPageLoading();
-      return;
-    }
+    if (context.error) throw new Error(context.error);
 
     currentCompetitionId = context.league.id;
+    const progress = document.getElementById('shopProgress');
+    progress.href = leagueModule.leagueUrl('medals.html', currentCompetitionId);
+    progress.hidden = false;
+    document.querySelector('#shopReceipt a').href = leagueModule.leagueUrl('power-cards.html', currentCompetitionId);
     currentDeckVariantId = context.league.locked_deck_variant_id || (context.league.locked_member_count ? context.league.deck_variant_id : 'players_2') || 'players_2';
     load();
     setPowerPageLoadProgress(48);
@@ -10878,6 +10990,7 @@ async function syncMedals() {
         starterFixtures || []
       );
 
+      updateMedalDisplays();
       const orderedGameweeks = (seasonGameweeks || [])
         .filter((gameweek) => Number(gameweek.gameweek_id) >= Number(context.league.starts_gameweek_id || 0));
       const gameweeksById = new Map(orderedGameweeks.map((gameweek) => [String(gameweek.gameweek_id), gameweek]));

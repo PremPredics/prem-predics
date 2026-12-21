@@ -1,8 +1,10 @@
-const CACHE_VERSION = 'prem-predics-pwa-v151';
+const CACHE_VERSION = 'prem-predics-pwa-v152';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
 const APP_SHELL = [
+  './assets/css/matchday.css?v=20261221',
+  './assets/css/card-shop.css?v=20261221',
   './assets/js/hub-disclosures.js?v=20261102',
   './assets/js/haptics.js?v=20261102',
   './assets/js/premium-navigation.js?v=20261220-league-nav',
@@ -127,9 +129,9 @@ const APP_SHELL = [
   './assets/js/ui-polish.js',
   './assets/js/wider-polish.js',
   './assets/pwa/apple-touch-icon.png',
-  './assets/pwa/blue-icon-192.png',
-  './assets/pwa/blue-icon-512.png',
-  './assets/pwa/blue-maskable-512.png',
+  './assets/pwa/blue-icon-192.png?v=20261221',
+  './assets/pwa/blue-icon-512.png?v=20261221',
+  './assets/pwa/blue-maskable-512.png?v=20261221',
   './assets/pwa/favicon-16.png',
   './assets/pwa/favicon-32.png',
   './assets/pwa/icon-192.png',
@@ -202,6 +204,22 @@ async function sensitiveDocument(request) {
   }
 }
 
+// Keep the installed app's identity URL stable, but revalidate its icon list
+// even when this worker already has a complete offline shell.
+async function appManifest(request) {
+  const cache = await caches.open(APP_CACHE);
+  try {
+    const response = await fetch(request, { cache: 'no-cache' });
+    if (response.ok) {
+      await cache.put(request, response.clone()).catch(() => {});
+      return response;
+    }
+    return (await cache.match(request)) || response;
+  } catch {
+    return (await cache.match(request)) || Response.error();
+  }
+}
+
 async function networkFirst(request) {
   // All precached assets belong to this release: do not redownload
   // every module before each navigation (especially expensive on mobile).
@@ -263,7 +281,7 @@ self.addEventListener('push', event => {
   try { payload = event.data?.json() || {}; } catch { /* safe generic fallback */ }
   event.waitUntil(self.registration.showNotification('Prem Predics', {
     body: typeof payload.body === 'string' ? payload.body.slice(0,250) : 'Open Prem Predics for your gameweek update.',
-    icon: new URL('assets/pwa/icon-192.png',self.registration.scope).href,
+    icon: new URL('assets/pwa/blue-icon-192.png?v=20261221',self.registration.scope).href,
     badge: new URL('assets/pwa/favicon-32.png',self.registration.scope).href,
     tag: typeof payload.tag === 'string' ? payload.tag : 'prem-predics-gameweek',
     renotify: false,
@@ -305,6 +323,11 @@ self.addEventListener('fetch', (event) => {
 
   if (isDocumentRequest(request)) {
     event.respondWith(networkFirstDocument(request));
+    return;
+  }
+
+  if (url.origin === self.location.origin && url.pathname.endsWith('/manifest.webmanifest')) {
+    event.respondWith(appManifest(request));
     return;
   }
 
