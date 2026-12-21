@@ -87,7 +87,8 @@ test('league navigation is absent for signed-out users', async t => {
   assert.equal(find('[data-premium-nav]'), null);
 });
 
-test('every league page references the same cached navigation release', () => {
+test('all league destinations are packaged and reference the same cached navigation release', () => {
+  const packaging = read('scripts/prepare-capacitor-web.js');
   const cache = read('service-worker.js');
   const refs = html => [...html.matchAll(/assets\/(?:css|js)\/premium-navigation\.(?:css|js)\?v=[\w-]+/g)].map(m => m[0]);
   const expected = refs(read('league.html'));
@@ -97,6 +98,8 @@ test('every league page references the same cached navigation release', () => {
     const html = read(path);
     if (html.includes('data-require-league="true"') || path === 'awards.html') {
       assert.deepEqual(refs(html), expected, path);
+      assert.ok(packaging.includes(`'${path}'`), `missing Android page ${path}`);
+      assert.ok(cache.includes(`'./${path}'`), `missing PWA page ${path}`);
     }
   }
 });

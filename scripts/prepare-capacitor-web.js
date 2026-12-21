@@ -19,6 +19,7 @@ const itemsToCopy = [
   'all-predictions.html',
   'leaderboard.html',
   'league.html',
+  'live-curses.html',
   'leagues.html',
   'statistics.html',
   'awards.html',
