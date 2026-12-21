@@ -851,6 +851,41 @@ function fitLeagueHeading() {
 }
 window.addEventListener('resize', () => requestAnimationFrame(fitLeagueHeading));
 
+// Two-tone marks use the destination accent, including the gold honours page.
+const hubEmblems = {
+  medal: `<path fill="#ffdf91" d="M4 2h8l5 9-6 3z"/><path fill="currentColor" d="M19 2h9l-7 12-7-3z"/>
+    <path fill="#fff" opacity=".45" d="M7 2h2l5.5 10h-2zM22 2h2l-5.5 10h-2z"/>
+    <circle cx="16" cy="20" r="10.5" fill="currentColor"/><circle cx="16" cy="20" r="8.4" stroke="#ffe69d" stroke-width="1.5"/>
+    <path fill="#fff1c2" d="m16 13.7 1.9 3.9 4.4.6-3.2 3.1.8 4.3-3.9-2-3.9 2 .8-4.3-3.2-3.1 4.4-.6Z"/>`,
+  podium: `<path fill="currentColor" d="M1 18h8v11H3a2 2 0 0 1-2-2z" opacity=".8"/>
+    <path fill="currentColor" opacity=".55" d="M23 21h8v6a2 2 0 0 1-2 2h-6z"/>
+    <path fill="currentColor" d="M11 15a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14H11zm-3-11 4.5 2.7L16 1l3.5 5.7L24 4l-2 6H10Z"/>
+    <path d="m14 20 2.5-2v7" stroke="#303969" stroke-width="2"/>`,
+  stats: `<rect x="3" y="20" width="6" height="9" rx="1.4" fill="currentColor" opacity=".52"/>
+    <rect x="13" y="15" width="6" height="14" rx="1.4" fill="currentColor" opacity=".76"/>
+    <rect x="23" y="10" width="6" height="19" rx="1.4" fill="currentColor"/>
+    <path d="m3 14 8-7 6 3 10-8m-6 0h6v5" stroke="#ede9ff" stroke-width="2.3"/>`,
+  target: `<circle cx="15" cy="17" r="13" fill="currentColor" opacity=".17"/>
+    <path d="M19 4.6a13 13 0 1 0 8.4 8.4M16 10a7 7 0 1 0 6 6" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="15" cy="17" r="2.7" fill="#ffe2f0"/><path d="M15 17 26 6" stroke="#ffe2f0" stroke-width="2.2"/>
+    <path fill="#ffd1eb" d="m22 10 1-5 5-5v4h4l-5 5z"/>`,
+  curse: `<path fill="currentColor" d="M3 15a13 13 0 1 1 26 0c0 4-2.2 6.8-6.2 8v4a2 2 0 0 1-2 2h-9.6a2 2 0 0 1-2-2v-4C5.2 21.8 3 19 3 15Z"/>
+    <path fill="#ff938e" d="M3 15A13 13 0 0 1 26 6.8C17 2 6 6 3 15Z"/>
+    <path fill="#341631" d="m7 13 7 2.6a3.6 3.6 0 1 1-7-1.5Zm18 0-7 2.6a3.6 3.6 0 1 0 7-1.5ZM16 18.5l2.1 4h-4.2z"/>
+    <path stroke="var(--surface)" stroke-width="1.7" d="M14 26v4m4-4v4"/>`,
+  cup: `<path stroke="currentColor" stroke-width="2.2" d="M8 6H2q0 10 10 10m12-10h6q0 10-10 10M16 18v7"/>
+    <path fill="currentColor" d="M7 3h18v8a9 9 0 0 1-18 0zm7 20h4l2 3h-8zm-4 4h12a2 2 0 0 1 2 2v1H8v-1a2 2 0 0 1 2-2Z"/>
+    <path fill="#fff2b8" d="M7 3h6v8q0 6 4 9a9 9 0 0 1-10-9Z"/>
+    <path fill="#845421" d="m16 5 1.6 3.5 3.8.4-2.8 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7L10.6 9l3.8-.5Z"/>`,
+};
+
+function leagueTileContent(item) {
+  return `<svg class="pp-emblem" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke-linejoin="round" stroke-linecap="round">${hubEmblems[item.icon]}</svg>
+    <strong>${escapeHtml(item.title)}</strong>
+    <span class="play-detail">${escapeHtml(item.detail)}</span>
+    <svg class="pp-nav-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>`;
+}
+
 async function renderLeague(league, user) {
   const { activeGameweek, fixturesByGameweek } = await loadActiveGameweek(league);
   setLeaguePageLoadProgress(38);
@@ -859,35 +894,40 @@ async function renderLeague(league, user) {
     {
       page: 'medals.html',
       title: 'Medals',
-      detail: 'View medals earned this season.',
+      detail: 'Your collection',
+      icon: 'medal',
       accent: '#f59e0b',
       tier: 'game',
     },
     {
       page: 'leaderboard.html',
       title: 'Leaderboard',
-      detail: 'View Leaderboard.',
+      detail: 'League standings',
+      icon: 'podium',
       accent: '#ffffff',
       tier: 'reference',
     },
     {
       page: 'statistics.html',
       title: 'Statistics',
-      detail: 'View Statistics.',
+      detail: 'Player totals',
+      icon: 'stats',
       accent: '#c4b5fd',
       tier: 'reference',
     },
     {
       page: 'correct-scores.html',
       title: 'Correct Scores',
-      detail: 'View all Correct Scores.',
+      detail: 'Score history',
+      icon: 'target',
       accent: '#f472b6',
       tier: 'reference',
     },
     {
       page: 'live-curses.html',
       title: 'Live Curses',
-      detail: `See every Curse affecting the league in Gameweek ${gameweekNumber}.`,
+      detail: activeGameweek ? `Gameweek ${gameweekNumber}` : 'Curse board',
+      icon: 'curse',
       accent: '#ef4444',
       tier: 'reference',
       className: 'live-curses-card',
@@ -895,7 +935,8 @@ async function renderLeague(league, user) {
     {
       page: 'awards.html',
       title: 'Awards',
-      detail: 'Your league. Its legends. The honours.',
+      detail: 'League honours',
+      icon: 'cup',
       accent: '#e7c77d',
       tier: 'reference',
       className: 'awards-card',
@@ -959,14 +1000,12 @@ async function renderLeague(league, user) {
   }
 
   playGrid.innerHTML = pages.map((item) => item.menu ? `
-    <button class="play-card ${escapeHtml(item.className || '')}" type="button" data-choice-menu="${escapeHtml(item.menu)}" aria-haspopup="dialog" style="--accent: ${item.accent}">
-      <strong>${escapeHtml(item.title)}</strong>
-      <span>${escapeHtml(item.detail)}</span>
+    <button class="play-card pp-nav-tile ${escapeHtml(item.className || '')}" type="button" data-choice-menu="${escapeHtml(item.menu)}" aria-haspopup="dialog" style="--accent: ${item.accent}">
+      ${leagueTileContent(item)}
     </button>
   ` : `
-    <a class="play-card ${escapeHtml(item.className || '')}" href="${leagueUrl(item.page, league.id)}" style="--accent: ${item.accent}">
-      <strong>${escapeHtml(item.title)}</strong>
-      <span>${escapeHtml(item.detail)}</span>
+    <a class="play-card pp-nav-tile ${escapeHtml(item.className || '')}" href="${leagueUrl(item.page, league.id)}" style="--accent: ${item.accent}">
+      ${leagueTileContent(item)}
     </a>
   `).join('');
   setLeaguePageLoadProgress(96);
