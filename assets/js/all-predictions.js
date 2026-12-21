@@ -529,7 +529,6 @@ function renderPredictionActions(fixture, powers, curses, points, slot) {
       ${renderCurseMarker(fixture, curses)}
       ${total ? `<span class="uc-point-badge" aria-label="${total} UC points">${total}</span>` : ''}
     </span>
-    ${bonus ? `<span class="super-score-breakdown">Prediction ${points} <b>+${bonus} Super Score</b></span>` : ''}
   `;
 }
 

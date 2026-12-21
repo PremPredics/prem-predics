@@ -62,8 +62,8 @@ test('matching results add Super Score to the UC badge independently of predicti
   for (const [predictions, points] of [[[goals(1, 0)], 1], [[goals(1, 1)], 0], [[goals(2, 1)], 3], [[], 0]]) {
     const { rows, modal } = await render({ predictions, points });
     assert.ok(rows.includes('aria-label="' + (points + 3) + ' UC points"'));
-    assert.ok(rows.includes('Prediction ' + points + ' <b>+3 Super Score</b>'));
-    assert.match(rows, /class="super-marker"/);
+    assert.doesNotMatch(rows, /super-score-breakdown|Prediction \d|\+3 Super Score/);
+    assert.match(rows, /<button class="super-marker"[^>]*aria-label="View Super Score \(\+3 UC\)"/);
     assert.match(modal, /Super Score[\s\S]*2–1[\s\S]*\+3 UC/);
   }
 });

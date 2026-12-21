@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'prem-predics-pwa-v152';
+const CACHE_VERSION = 'prem-predics-pwa-v153';
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -83,7 +83,7 @@ const APP_SHELL = [
   './assets/css/game-card-slick.css?v=20260920-history',
   './assets/css/leagues-slick.css?v=20260901-v1',
   './assets/css/correct-scores-slick.css?v=20260901-v1',
-  './assets/js/all-predictions.js?v=20261219-super-score',
+  './assets/js/all-predictions.js?v=20261221-super-score-icon',
   './assets/js/all-star-men.js?v=20261107-latest-gw-first',
   './assets/js/capacitor-app.js',
   './assets/js/correct-scores.js?v=20261107-latest-gw-first',
